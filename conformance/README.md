@@ -8,7 +8,7 @@ This directory contains the CARP v0.2 conformance suite, adversarial fixtures, a
 conformance/
 ├── tests/          — conformance test runner and expected outcomes
 ├── fixtures/       — named entity profiles used in conformance tests
-└── adversarial/    — adversarial fixtures (AF-001 through AF-013)
+└── adversarial/    — adversarial fixtures (AF-001 through AF-014)
 ```
 
 ## Running conformance tests
@@ -29,14 +29,14 @@ Each `AF-XXX` folder contains:
 - `README.md` — description of the adversarial scenario
 - `profile_a.json` / `profile_b.json` — input profiles
 - `expected_result.json` — what a conforming engine must produce
-- `observed_engine_v023.json` — actual output from engine v0.2.3
+- `observed_engine_v024.json` — actual output from the current engine (v0.2.4-alpha)
 
-### Known issue: AF-009 (pattern stuffing)
+### Historical: AF-009 (pattern stuffing), fixed in v0.2.3
 
 AF-009 tests that a candidate with 50 low-evidence duplicate positive patterns
 does not auto-promote to `good_match`.
 
-**Status in v0.2.3:** Fixed. The engine correctly produces `ambiguous_match`
+**Status:** Fixed in v0.2.3 and still correct in v0.2.4. The engine correctly produces `ambiguous_match`
 via `MAX_POSITIVE_TAG_GROUP_DELTA` capping. Prior v0.2.2 behavior
 (incorrectly passing) is preserved in `observed_engine_v022_results.json`
 for reference.

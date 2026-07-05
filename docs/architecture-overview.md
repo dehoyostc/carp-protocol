@@ -20,11 +20,12 @@ This document defines the seven layers, their responsibilities, their current sp
 ├─────────────────────────────────────────────────────────────────┤
 │  L5  EXCHANGE LAYER                                             │
 │       DISCLOSE · VERIFY · purpose binding · expiry · revocation │
-│       Partially defined in CARP v0.1. Expanded in future specs. │
+│       Not yet defined. Planned for a future CARP version.       │
 ├─────────────────────────────────────────────────────────────────┤
 │  L4  REPRESENTATION LAYER  ◄── CARP                            │
-│       Claim · Profile · Divergence · provenance · confidence    │
-│       Defined in CARP v0.1. This is the core of CARP.           │
+│       Evidence · Observation · Pattern · Claim · Constraint ·   │
+│       Divergence · Profile · provenance · confidence             │
+│       Defined in CARP v0.2. This is the core of CARP.           │
 ├─────────────────────────────────────────────────────────────────┤
 │  L3  TRUST & AUTHORIZATION LAYER                                │
 │       Permissions · consent · delegation · agent authority      │
@@ -90,13 +91,18 @@ This document defines the seven layers, their responsibilities, their current sp
 
 **What this layer answers:** How should one agent describe a human being or organization to another agent? What does a claim look like? How is confidence expressed? How are contradictions surfaced?
 
-**Current status:** Defined in [CARP v0.1](../specs/CARP-v0.1.md). This is the most developed layer in CARP.
+**Current status:** Defined in [CARP v0.2](../specs/CARP-v0.2.md). This is the most developed layer in CARP.
 
-**Core primitives:**
-- **Claim** — a single confidence-weighted, provenance-labeled statement about an entity
-- **Profile** — a collection of claims about a single entity
-- **Divergence** — a conflict between two claims, treated as signal rather than error
-- **Disclosure** — a controlled, purpose-bound, time-limited release of claims
+**Core primitives (7 first-class objects):**
+- **Evidence** — a source artifact or record that may ground other representational objects
+- **Observation** — a discrete, timestamped data point about an entity
+- **Pattern** — a generalization across observations describing a recurring, predictive relationship between an entity, an environment, and an outcome
+- **Claim** — a communicable assertion about an entity, confidence-weighted and provenance-labeled
+- **Constraint** — a boundary condition determining whether an exchange remains viable, evaluated before Claims
+- **Divergence** — a conflict between two representational objects, treated as signal rather than error
+- **Profile** — a scoped, agent-generated representation of an entity, containing the above objects
+
+See `docs/CARP-v0.2-ontology.md` for full definitions. (v0.1 used a single Claim-centered model; see `docs/CARP-v0.2-rationale.md` for why it was replaced.)
 
 **Dependencies:** L1, L2, L3 (a disclosure without authorization is a privacy violation).
 
@@ -110,7 +116,7 @@ This document defines the seven layers, their responsibilities, their current sp
 
 **What this layer answers:** How does an agent initiate a disclosure? How does it request specific claims? How does it handle partial disclosures, expired disclosures, and revocations?
 
-**Current status:** The DISCLOSE operation is defined in CARP v0.1. The VERIFY operation (third-party attestation of a claim) is anticipated but not yet specified. Future CARP versions will define the full exchange protocol including multi-turn exchanges where both agents disclose simultaneously.
+**Current status:** Not yet defined. The Disclosure object itself — how a scoped release of Profile contents is structured, purpose-bound, and expiry-bound — remains future work, tracked as a seed requirement list in `specs/CARP-v0.2.md` §7. The VERIFY operation (third-party attestation of a claim) is similarly anticipated but not yet specified. Future CARP versions will define the full exchange protocol including multi-turn exchanges where both agents disclose simultaneously.
 
 **Dependencies:** L1–L4.
 
@@ -122,7 +128,7 @@ This document defines the seven layers, their responsibilities, their current sp
 
 **What this layer answers:** How do two agents determine compatibility between the entities they represent? How do they communicate proposed terms? How do they handle disagreement?
 
-**Current status:** Not yet defined. Anticipated operations: MATCH, COMPARE, NEGOTIATE, COLLABORATE, DISCOVER. Planned for CARP v0.2+.
+**Current status:** Not yet defined. Anticipated operations: MATCH, COMPARE, NEGOTIATE, COLLABORATE, DISCOVER. Planned for a future CARP version (v0.2 shipped without it).
 
 **Dependencies:** L1–L5.
 
@@ -147,11 +153,11 @@ This document defines the seven layers, their responsibilities, their current sp
 | Layer | Name | Status | Spec |
 |---|---|---|---|
 | L7 | Application | Out of scope | — |
-| L6 | Negotiation | Not yet defined | Planned: CARP v0.2 |
-| L5 | Exchange | Partial | CARP v0.1 (DISCLOSE) |
-| L4 | Representation | Defined | [CARP v0.1](../specs/CARP-v0.1.md) |
-| L3 | Trust & Authorization | Not yet defined | Planned: CARP v0.2 |
-| L2 | Authentication | Not yet defined | Planned: CARP v0.2 |
+| L6 | Negotiation | Not yet defined | Planned: future version |
+| L5 | Exchange | Not yet defined | Planned: future version (see CARP-v0.2.md §7) |
+| L4 | Representation | Defined | [CARP v0.2](../specs/CARP-v0.2.md) |
+| L3 | Trust & Authorization | Not yet defined | Planned: future version |
+| L2 | Authentication | Not yet defined | Planned: future version |
 | L1 | Transport | Delegated | Existing protocols |
 
 ---
@@ -166,4 +172,4 @@ CARP does not define how agents generate their understanding of the entities the
 
 ---
 
-*For the full design philosophy, read the [CARP Design Principles](../principles/CARP-design-principles.md). For the rationale behind specific design decisions, read the [CARP Design Rationale](CARP-v0.1-rationale.md).*
+*For the full design philosophy, read the [CARP Design Principles](CARP-design-principles.md). For the rationale behind the current v0.2 object model, read the [CARP v0.2 Design Rationale](CARP-v0.2-rationale.md). For the historical rationale behind the original v0.1 design (superseded), see [CARP v0.1 Design Rationale (archived)](CARP-v0.1-rationale-archived.md).*

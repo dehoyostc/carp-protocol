@@ -23,8 +23,8 @@ CARP is an attempt to define the infrastructure layer that makes honest, structu
 | `specs/` | CARP v0.2 specification |
 | `docs/` | Architecture overview, design principles, rationale, ontology |
 | `schemas/` | JSON schemas for all CARP v0.2 objects |
-| `engine/` | Reference implementation (Python, v0.2.3-alpha) |
-| `conformance/` | Conformance suite, fixtures, and 13 adversarial tests |
+| `engine/` | Reference implementation (Python, v0.2.4-alpha) |
+| `conformance/` | Conformance suite, fixtures, and 14 adversarial tests |
 | `examples/` | Example exchange outputs across named fixture pairs |
 | `demos/` | Interactive HTML demos of agent exchange and profile recovery |
 
@@ -36,7 +36,7 @@ CARP is an attempt to define the infrastructure layer that makes honest, structu
 | ✓ | JSON schemas for all core objects |
 | ✓ | Reference implementation (Python) |
 | ✓ | Conformance suite with named fixture pairs |
-| ✓ | Adversarial test suite (AF-001 through AF-013) |
+| ✓ | Adversarial test suite (AF-001 through AF-014) |
 | Next | Discovery layer (DISCOVER operation) |
 | Next | Trust & authorization layer (L3) |
 | Next | Negotiation protocol (L6 — MATCH, COMPARE, NEGOTIATE) |
@@ -46,15 +46,25 @@ CARP is an attempt to define the infrastructure layer that makes honest, structu
 
 ## Core concepts
 
-**Claim** — the atomic unit. A single confidence-weighted, provenance-labeled statement about an entity. Not a fact. An assertion with explicit uncertainty.
+CARP v0.2 separates representation into seven first-class objects rather than one overloaded primitive (v0.1 built everything from a single Claim — see `docs/CARP-v0.2-rationale.md` for why that changed):
 
-**Profile** — a collection of claims about a single entity, including divergences where evidence conflicts.
+**Evidence** — a source artifact or record that may ground other objects (a document, an observation, an attestation).
 
-**Divergence** — a first-class object representing a meaningful conflict between two claims. Not an error. Signal.
+**Observation** — a discrete, timestamped data point about an entity.
 
-**Disclosure** — a controlled, purpose-bound, time-limited release of a scoped subset of claims. All disclosures require declared purpose and expiry.
+**Pattern** — a generalization across observations: a recurring, predictive relationship between an entity, an environment, and an outcome.
+
+**Claim** — a communicable assertion about an entity. Not a fact. An assertion with explicit uncertainty (confidence split into evidential weight and stability — see `docs/CARP-v0.2-ontology.md`).
+
+**Constraint** — a boundary condition determining whether an exchange remains viable at all, evaluated before any Claim or Pattern is scored.
+
+**Divergence** — a first-class object representing a meaningful conflict between two representational objects. Not an error. Signal.
+
+**Profile** — a scoped, agent-generated representation of an entity, containing the objects above plus the agent's declared relationship to that entity.
 
 The protocol is designed around **epistemic transparency rather than certainty**.
+
+**Not yet defined in this version:** Disclosure — the controlled, purpose-bound, time-limited release of a Profile to another agent — is deliberately deferred to a future Exchange-layer specification. See `specs/CARP-v0.2.md` §7 for the full list of what's intentionally out of scope for v0.2.
 
 ---
 
@@ -77,7 +87,7 @@ CARP is a layered stack. The full layer definitions:
 ```
 L7  Application (hiring, matching, investing — built on CARP, not part of it)
 L6  Negotiation (MATCH, COMPARE, NEGOTIATE — planned)
-L5  Exchange    (DISCLOSE, VERIFY — partial in v0.2)
+L5  Exchange    (DISCLOSE, VERIFY — not yet defined, planned)
 L4  Representation ◄── CARP (this repo)
 L3  Trust & Authorization (planned)
 L2  Authentication (planned — likely DIDs + VCs)
@@ -90,7 +100,7 @@ See `docs/architecture-overview.md` for the full layer definitions.
 
 ## Status
 
-**Alpha (v0.2.3).** The representation layer (L4), schemas, reference engine, conformance suite, and adversarial tests are implemented. Negotiation (L6) and trust (L3) layers remain future work.
+**Alpha (v0.2.4).** The representation layer (L4), schemas, reference engine, conformance suite, and adversarial tests are implemented. Negotiation (L6) and trust (L3) layers remain future work.
 
 See `RELEASE_NOTES.md` for what is and is not working in the current release.
 

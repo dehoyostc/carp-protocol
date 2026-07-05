@@ -164,4 +164,4 @@ The goal of this document is not to convince the reader that CARP is the answer.
 
 ---
 
-*CARP v0.1 · [github.com/dehoyostc/agent-communication-protocol](https://github.com)*
+*CARP v0.2 · [github.com/dehoyostc/agent-communication-protocol](https://github.com)*
