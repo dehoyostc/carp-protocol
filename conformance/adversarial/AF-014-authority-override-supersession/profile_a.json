@@ -1,0 +1,116 @@
+{
+  "protocol_version": "carp-0.2",
+  "profile_id": "af014-corrected-candidate",
+  "entity": {
+    "id": "af014-ent-c",
+    "type": "person",
+    "handle": "CorrectedCandidate"
+  },
+  "generated_by": "adversarial-fixture-generator",
+  "generated_at": "2026-07-05T00:00:00Z",
+  "agent_relationship": {
+    "relationship_depth": "longitudinal",
+    "relationship_duration": "synthetic fixture",
+    "primary_observation_modes": [
+      "synthetic_test"
+    ],
+    "entity_authorized": true,
+    "last_reviewed_by_entity_at": "2026-07-05T00:00:00Z",
+    "notes": "CARP adversarial fixture."
+  },
+  "profile_scope": {
+    "assessed_categories": [
+      "patterns",
+      "constraints",
+      "work_style"
+    ],
+    "unassessed_categories": [],
+    "purpose": "CARP v0.2 Phase 2 adversarial fixture — authority_override supersession",
+    "scope_notes": "Synthetic adversarial profile intended to exercise the authority_override supersession reason specifically, as distinct from evidence_revision (see AF-007)."
+  },
+  "exchange_protocol": {
+    "constraint_first": true,
+    "constraint_failed_behavior": "terminate",
+    "supports_guarded_summary": true,
+    "default_expiry_days": 90
+  },
+  "evidence": [],
+  "observations": [],
+  "patterns": [
+    {
+      "id": "af014-p-misattributed",
+      "entity_id": "af014-ent-c",
+      "pattern_type": "outcome",
+      "environment_profile": {
+        "tags": [
+          "isolated",
+          "deep_work"
+        ],
+        "description": "isolated, deep_work",
+        "domain": "work_style",
+        "conditioning_factors": []
+      },
+      "outcome_valence": "positive",
+      "outcome_description": "positive outcomes around isolated, deep_work.",
+      "evidential_weight": 0.7,
+      "claim_stability": 0.5,
+      "evidence_count": 1,
+      "observation_refs": [],
+      "evidence_refs": [],
+      "related_constraint_refs": [],
+      "generated_by": "adversarial-fixture-generator",
+      "generated_at": "2026-06-01T00:00:00Z",
+      "privacy_tier": "disclosable",
+      "lifecycle": {
+        "state": "grounded",
+        "version": "1.0",
+        "created_at": "2026-06-01T00:00:00Z",
+        "updated_at": null,
+        "expires_at": null,
+        "revoked_at": null
+      }
+    },
+    {
+      "id": "af014-p-corrected",
+      "entity_id": "af014-ent-c",
+      "pattern_type": "outcome",
+      "environment_profile": {
+        "tags": [
+          "collaborative",
+          "team"
+        ],
+        "description": "collaborative, team",
+        "domain": "work_style",
+        "conditioning_factors": []
+      },
+      "outcome_valence": "positive",
+      "outcome_description": "positive outcomes around collaborative, team.",
+      "evidential_weight": 0.9,
+      "claim_stability": 0.9,
+      "evidence_count": 1,
+      "observation_refs": [],
+      "evidence_refs": [],
+      "related_constraint_refs": [],
+      "generated_by": "adversarial-fixture-generator",
+      "generated_at": "2026-07-05T00:00:00Z",
+      "privacy_tier": "disclosable",
+      "lifecycle": {
+        "state": "grounded",
+        "version": "2.0",
+        "supersedes": "af014-p-misattributed",
+        "created_at": "2026-07-05T00:00:00Z",
+        "updated_at": null,
+        "expires_at": null,
+        "revoked_at": null,
+        "reason": "authority_override",
+        "reason_note": "The agent had inferred an isolated-deep-work pattern from a small, ambiguous early evidence set. The entity directly reviewed and corrected this during profile review, stating the inference did not reflect their actual working style. This is a decisive correction by the entity's own authority, not a change in the entity's circumstances (entity_change) or newly accumulated evidence outweighing the old (evidence_revision) or a flaw in how the agent derived the original pattern (error_correction).",
+        "authority": "af014-ent-c",
+        "effected_at": "2026-07-05T00:00:00Z",
+        "superseded_by": null
+      }
+    }
+  ],
+  "claims": [],
+  "constraints": [],
+  "divergences": []
+}

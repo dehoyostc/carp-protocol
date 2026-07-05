@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Run the CARP v0.2.3 engine against the adversarial fixture suite."""
+"""Run the CARP v0.2.4 engine against the adversarial fixture suite."""
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
 
-from engine_v02_3 import CompatibilityEvaluator
+from engine import CompatibilityEvaluator
 
 
 def flatten_lifecycle_warnings(result: dict) -> list[dict]:
@@ -66,6 +66,10 @@ def check_expected(result: dict, expected_doc: dict) -> list[str]:
         types = {w.get("warning_type") for w in flatten_lifecycle_warnings(result)}
         if expected["must_have_lifecycle_warning_type"] not in types:
             failures.append(f"missing lifecycle warning type {expected['must_have_lifecycle_warning_type']}")
+    if "must_have_lifecycle_warning_reason" in expected:
+        reasons = {w.get("reason") for w in flatten_lifecycle_warnings(result) if w.get("warning_type") == "object_superseded"}
+        if expected["must_have_lifecycle_warning_reason"] not in reasons:
+            failures.append(f"missing supersession reason {expected['must_have_lifecycle_warning_reason']}")
     if "must_have_filter_summary_expired_at_least" in expected:
         total = sum((s or {}).get("expired", 0) for s in metadata.get("filter_summary", {}).values())
         if total < expected["must_have_filter_summary_expired_at_least"]:
@@ -126,9 +130,10 @@ def check_expected(result: dict, expected_doc: dict) -> list[str]:
 
 def main() -> int:
     root = Path(__file__).resolve().parent
+    repo_root = root.parent
     parser = argparse.ArgumentParser(description="Run CARP adversarial fixture checks.")
-    parser.add_argument("--suite", type=Path, default=root / "carp_v023_adversarial_fixtures")
-    parser.add_argument("--schema-dir", type=Path, default=root / "carp_v022_conformance_suite" / "schemas", help="Schema directory used by the engine for input validation.")
+    parser.add_argument("--suite", type=Path, default=repo_root / "conformance" / "adversarial")
+    parser.add_argument("--schema-dir", type=Path, default=repo_root / "schemas", help="Schema directory used by the engine for input validation.")
     parser.add_argument("--write-outputs", action="store_true", help="Write observed JSON outputs into each fixture folder.")
     args = parser.parse_args()
     evaluator = CompatibilityEvaluator(args.schema_dir)
@@ -147,7 +152,7 @@ def main() -> int:
         rows.append((fixture_dir.name, result.get("result", {}).get("classification"), item_failures))
         failures.extend((fixture_dir.name, f) for f in item_failures)
         if args.write_outputs:
-            (fixture_dir / "observed_engine_v023_local.json").write_text(json.dumps(result, indent=2))
+            (fixture_dir / "observed_engine_v024.json").write_text(json.dumps(result, indent=2))
 
     for name, classification, item_failures in rows:
         print(f"{name}: {classification} {'PASS' if not item_failures else 'FAIL'}")

@@ -159,6 +159,49 @@
             "null"
           ]
         },
+        "superseded_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The id of the object that succeeds this one. Null if this object was retired without a replacement."
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "evidence_revision",
+            "error_correction",
+            "entity_change",
+            "authority_override",
+            null
+          ],
+          "description": "Why this object was superseded. evidence_revision: new/reweighed evidence changed the best-supported representation. error_correction: the prior object was wrong when generated. entity_change: the entity itself changed and the prior object is now historical. authority_override: a source with recognized standing (e.g. the entity itself, or an external ruling) superseded the object regardless of the generating agent's own inference."
+        },
+        "reason_note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Human-readable explanation of the supersession."
+        },
+        "authority": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifier of the agent or entity that effected the supersession. In the common case this is the generating agent itself; for reason=authority_override this should identify the overriding source."
+        },
+        "effected_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "When the supersession took effect."
+        },
         "created_at": {
           "$ref": "#/$defs/timestamp"
         },
@@ -175,5 +218,18 @@
       "additionalProperties": false
     }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "nullableTimestamp": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  }
 }

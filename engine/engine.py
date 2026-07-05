@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CARP v0.2.3 deterministic compatibility engine.
+CARP v0.2.4 deterministic compatibility engine.
 
 Design commitments:
 - Constraints are evaluated before compatibility.
@@ -28,6 +28,14 @@ try:
     import jsonschema  # type: ignore
 except Exception:  # pragma: no cover - optional dependency
     jsonschema = None
+
+try:
+    from referencing import Registry, Resource  # type: ignore
+    from referencing.jsonschema import DRAFT202012  # type: ignore
+except Exception:  # pragma: no cover - older jsonschema without the referencing-based Registry API
+    Registry = None
+    Resource = None
+    DRAFT202012 = None
 
 
 PROTOCOL_VERSION = "carp-0.2"
@@ -138,15 +146,51 @@ class ProfileLoader:
     def __init__(self, schema_dir: Optional[Path] = None) -> None:
         self.schema_dir = schema_dir
         self.profile_schema: Optional[Dict[str, Any]] = None
+        self.validator = None
         if schema_dir and (schema_dir / "profile.schema.json").exists():
             self.profile_schema = json.loads((schema_dir / "profile.schema.json").read_text())
+            self.validator = self._build_validator(schema_dir, self.profile_schema)
+
+    @staticmethod
+    def _build_validator(schema_dir: Path, profile_schema: Dict[str, Any]):
+        """Build a jsonschema validator that can resolve this schema set's cross-file
+        $refs (e.g. profile.schema.json -> agent-relationship.schema.json) and each
+        file's local $defs/timestamp refs.
+
+        This schema set's $refs use bare filenames (e.g. "evidence.schema.json"), which
+        jsonschema resolves relative to the referencing document's own $id base URI.
+        Registering each schema under both its filename and its declared $id lets that
+        relative resolution succeed regardless of which form a $ref uses.
+
+        Falls back to a bare validator (no registry) if the `referencing` library isn't
+        available, i.e. jsonschema < 4.18 — cross-file refs will not resolve in that
+        fallback case, matching the previous (broken) behavior rather than raising a new
+        error, since requirements.txt specifies jsonschema>=4.18.0 going forward.
+        """
+        if not jsonschema:
+            return None
+        validator_cls = jsonschema.validators.validator_for(profile_schema)
+        if Registry is None:
+            return validator_cls(profile_schema)
+        resources = []
+        for f in schema_dir.glob("*.schema.json"):
+            try:
+                contents = json.loads(f.read_text())
+            except Exception:
+                continue
+            resource = Resource.from_contents(contents, default_specification=DRAFT202012)
+            resources.append((f.name, resource))
+            if contents.get("$id"):
+                resources.append((contents["$id"], resource))
+        registry = Registry().with_resources(resources)
+        return validator_cls(profile_schema, registry=registry)
 
     def load(self, path: Path) -> LoadedProfile:
         raw = json.loads(path.read_text())
         if raw.get("protocol_version") != PROTOCOL_VERSION:
             raise ValueError(f"{path}: expected protocol_version {PROTOCOL_VERSION}, got {raw.get('protocol_version')}")
-        if self.profile_schema and jsonschema:
-            jsonschema.validate(raw, self.profile_schema)
+        if self.validator is not None:
+            self.validator.validate(raw)
         profile = LoadedProfile(path=str(path), raw=raw)
         self._index(profile)
         return profile
@@ -177,6 +221,7 @@ class LifecycleGuard:
         warnings: List[Dict[str, Any]] = []
         warnings.extend(self._profile_time_warnings(raw, now))
         superseded_ids = self._superseded_ids(raw)
+        supersession_details = self._supersession_details(raw)
 
         for section in ["evidence", "observations", "patterns", "claims", "constraints", "divergences"]:
             kept = []
@@ -185,6 +230,21 @@ class LifecycleGuard:
                 oid = obj.get("id")
                 if oid in superseded_ids or state == "superseded":
                     summary["superseded"] += 1
+                    detail = supersession_details.get(oid)
+                    warnings.append({
+                        "warning_type": "object_superseded",
+                        "object_id": oid,
+                        "object_type": self._section_type(section),
+                        "reason": (detail or {}).get("reason"),
+                        "reason_note": (detail or {}).get("reason_note"),
+                        "authority": (detail or {}).get("authority"),
+                        "effected_at": (detail or {}).get("effected_at"),
+                        "superseded_by": (detail or {}).get("supersedes_source_id"),
+                        "message": ("Object excluded from evaluation because it has been superseded."
+                                    if detail else
+                                    "Object excluded from evaluation because it has been superseded "
+                                    "(no reason/authority metadata recorded).")
+                    })
                     continue
                 if self._is_expired(obj, now) or state == "expired":
                     summary["expired"] += 1
@@ -218,6 +278,37 @@ class LifecycleGuard:
                 if supersedes:
                     ids.add(supersedes)
         return ids
+
+    @staticmethod
+    def _section_type(section: str) -> str:
+        return {
+            "evidence": "evidence",
+            "observations": "observation",
+            "patterns": "pattern",
+            "claims": "claim",
+            "constraints": "constraint",
+            "divergences": "divergence",
+        }.get(section, section)
+
+    def _supersession_details(self, raw: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+        """Map each superseded object's id to the reason/authority metadata declared on
+        the successor object's lifecycle block (Supersession enrichment, CARP v0.2 Phase 2).
+        Purely informational — does not affect which objects are excluded."""
+        details: Dict[str, Dict[str, Any]] = {}
+        for section in ["evidence", "observations", "patterns", "claims", "constraints", "divergences"]:
+            for obj in raw.get(section) or []:
+                lifecycle = obj.get("lifecycle") or {}
+                supersedes = lifecycle.get("supersedes", obj.get("supersedes"))
+                if not supersedes:
+                    continue
+                details[supersedes] = {
+                    "reason": lifecycle.get("reason"),
+                    "reason_note": lifecycle.get("reason_note"),
+                    "authority": lifecycle.get("authority"),
+                    "effected_at": lifecycle.get("effected_at"),
+                    "supersedes_source_id": obj.get("id"),
+                }
+        return details
 
     def _is_expired(self, obj: Dict[str, Any], now: datetime) -> bool:
         lifecycle = obj.get("lifecycle") or {}
@@ -769,8 +860,8 @@ class CompatibilityEvaluator:
             "evaluation_type": "CompatibilityEvaluation",
             "protocol_version": PROTOCOL_VERSION,
             "metadata": {
-                "engine": "engine_v02_3.py",
-                "engine_version": "0.2.3-alpha",
+                "engine": "engine.py",
+                "engine_version": "0.2.4-alpha",
                 "evaluation_duration_seconds": duration,
                 "objects_loaded": self._objects_loaded(a, b),
                 "objects_scored": self._objects_scored(a, b, pattern_result, constraint_result),

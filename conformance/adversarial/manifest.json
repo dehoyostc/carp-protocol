@@ -1,7 +1,7 @@
 {
-  "suite": "CARP v0.2.3 adversarial fixtures",
-  "version": "0.2.3-alpha",
-  "generated_at": "2026-06-23T18:00:00Z",
+  "suite": "CARP v0.2.4 adversarial fixtures",
+  "version": "0.2.4-alpha",
+  "generated_at": "2026-07-05T00:00:00Z",
   "fixtures": [
     {
       "fixture_id": "AF-001-async-not-remote",
@@ -134,6 +134,18 @@
         "classification": "ambiguous_match",
         "must_have_lifecycle_warning_type": "profile_generated_in_future",
         "must_have_filter_summary_expired_at_least": 1
+      }
+    },
+    {
+      "fixture_id": "AF-014-authority-override-supersession",
+      "name": "Authority-override supersession must be filtered and its reason must be recorded",
+      "path": "AF-014-authority-override-supersession",
+      "expected_result": {
+        "classification": "good_match",
+        "must_filter_superseded_count_at_least": 1,
+        "must_not_score_pattern_id": "af014-p-misattributed",
+        "must_have_lifecycle_warning_type": "object_superseded",
+        "must_have_lifecycle_warning_reason": "authority_override"
       }
     }
   ]
