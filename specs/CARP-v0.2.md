@@ -1,27 +1,18 @@
 # Confidence-Aware Representation Protocol (CARP)
-### Version 0.2 — Draft Specification
-
----
-
-## Abstract
-
-The Confidence-Aware Representation Protocol (CARP) defines a standardized method for AI agents to represent entities — including individuals, teams, and organizations — through structured, confidence-weighted, provenance-aware claims.
-
-CARP establishes a foundational representation layer. It does not define compatibility scoring, matchmaking, negotiation, verification, or decision-making. Those operations may be built on top of CARP by conforming implementations.
-
-> **The protocol is designed around epistemic transparency rather than certainty.**
+### Version 0.2 — Specification
 
 ---
 
 ## Status of This Document
 
-This is a draft specification. It has not yet been submitted to any standards body. Feedback is welcome via the repository issue tracker.
+**Version:** 0.2 (corresponds to engine release `v0.2.4-alpha`)
+**Status:** Draft specification, canonical
+**Repository:** `github.com/dehoyostc/agent-communication-protocol`
+**License:** This specification's text is maintained under CC BY 4.0. Reference implementations (including this repository's `engine/`) are MIT licensed, per the repository's `LICENSE` file and `README.md`.
 
-**Version:** 0.1  
-**Status:** Draft  
-**Authors:** [TBD]  
-**Repository:** [TBD]  
-**License:** [TBD — recommended: CC BY 4.0 for the specification, MIT for reference implementations]
+**This document replaces the previous `specs/CARP-v0.2.md`, which was an unrevised copy of the v0.1 Claim/Profile/Divergence/Disclosure spec under a renamed file. It described a different, superseded object model than the one actually implemented in `engine/engine.py` and defined in `schemas/`. This version describes what is actually shipped.**
+
+For the conceptual design record of *why* the object model changed between v0.1 and v0.2, see `docs/CARP-v0.2-rationale.md`. For the object lifecycle and grounding model, see `docs/CARP-v0.2-lifecycle-grounding.md`. For unresolved design questions, see `docs/CARP-v0.2-open-questions.md`. This document is the normative summary of all three, plus the trust-model and documented-limitation additions below.
 
 ---
 
@@ -31,381 +22,209 @@ CARP does not attempt to determine whether a claim is true.
 
 CARP communicates:
 
-- What is being claimed
-- How the claim was derived
-- What evidence supports it
-- How confident the originating agent is in that claim
-- Whether conflicting observations exist
+- What is being represented, and what kind of representational object it is (Evidence, Observation, Pattern, Claim, Constraint, or Divergence — see Section 2)
+- How it was derived or grounded
+- How strongly it is supported, and how stable that support is expected to be
+- Whether conflicting representations exist
+- What has not yet been assessed, versus what was assessed and withheld
 
-This distinction is foundational. A conforming implementation does not assert facts. It asserts confidence-weighted observations with explicit provenance.
+> **The protocol is designed around epistemic transparency rather than certainty.**
 
----
+### 1.1 Trust Model
 
-## 2. Definitions
+**CARP makes honesty expressible and auditable. It does not make honesty guaranteed.**
 
-**Agent** — An AI system capable of generating, reading, and exchanging CARP-conforming representations on behalf of an entity it represents.
+The protocol defines structures — grounding references, privacy tiers, divergence objects, profile scope declarations, object lifecycle states — that make dishonest or incomplete representation *detectable* by a receiving agent or auditor with access to the full artifact set. It does not, and cannot, prevent a non-conforming implementation from omitting objects, mislabeling grounding, or fabricating evidential weight. Conformance is a property an implementation claims and can be audited against; it is not a property CARP enforces at the protocol level.
 
-**Entity** — Any person, team, organization, or other subject that an agent represents. See Section 4 for entity types.
-
-**Claim** — The atomic unit of the protocol. A single confidence-weighted, provenance-labeled statement about an entity. See Section 3.
-
-**Observation** — The raw behavioral or contextual data from which claims are derived. Observations are the source material for claims but are not transmitted by this protocol. See Section 3.1.
-
-**Profile** — A named, versioned collection of claims about a single entity. See Section 5.
-
-**Divergence** — A first-class object representing a conflict between two claims about the same entity. See Section 6.
-
-**Disclosure** — A controlled, purpose-bound, time-limited release of a subset of claims from one agent to another. See Section 7.
-
-**Provenance** — The origin and derivation method of a claim. Every claim in CARP carries a provenance label.
-
-**Confidence** — A float between 0.0 and 1.0 representing the originating agent's degree of certainty in a claim, based on available evidence.
+This is a documented trust assumption, not an oversight. L2 (Authentication) and L3 (Trust & Authorization) — see `docs/architecture-overview.md` — are not yet defined and will eventually reduce reliance on implementation honesty. Until then: **CARP's guarantee is legibility, not compliance.**
 
 ---
 
-## 3. The Claim — Atomic Unit
+## 2. The Object Model
 
-Everything in CARP is built from a single structure: the **Claim**.
+CARP v0.2 does not use a single atomic unit. v0.1 built everything from the Claim, which became overloaded — traits, preferences, hard boundaries, outcome patterns, document-extracted statements, and disagreements were all compressed into one object type, producing ambiguity in extraction, disclosure, and compatibility analysis (see `docs/CARP-v0.2-rationale.md` §1 for the full account).
 
-```yaml
-claim:
-  id: string                    # unique identifier for this claim
-  text: string                  # human-readable statement of the claim
-  source: self_declared         # how this claim was derived (see 3.2)
-         | agent_inferred
-         | third_party
-         | behaviorally_evident
-  confidence: float             # 0.0 to 1.0
-  evidence_count: integer       # number of observations supporting this claim
-  evidence_summary: string      # human-readable description of the evidence basis
-  generated_by: string          # identifier of the agent that generated this claim
-  generated_at: timestamp       # ISO 8601
-  expires_at: timestamp | null  # optional expiry for time-sensitive claims
+CARP v0.2 separates representational knowledge into **seven first-class objects**:
+
+| Object | Answers | Schema |
+|---|---|---|
+| **Evidence** | What source artifact exists? | `schemas/evidence.schema.json` |
+| **Observation** | What discrete thing happened? | `schemas/observation.schema.json` |
+| **Pattern** | What recurring, predictive tendency does the evidence support? | `schemas/pattern.schema.json` |
+| **Claim** | What communicable assertion can be made? | `schemas/claim.schema.json` |
+| **Constraint** | What boundary condition determines viability? | `schemas/constraint.schema.json` |
+| **Divergence** | Where do two representational objects meaningfully conflict? | `schemas/divergence.schema.json` |
+| **Profile** | What is the scoped, generated representation of an entity? | `schemas/profile.schema.json` |
+
+These are **not** a mandatory derivation chain. A common flow is `Evidence → Observation → Pattern → Claim`, but a self-declared Claim may have no Observation behind it, and a Constraint may be a stated boundary with no evidence trail at all. CARP v0.2 uses explicit **grounding relationships** rather than a rigid hierarchy — every object should be able to answer *why does this object exist*, but not every object grounds the same way.
+
+A non-ontology derived artifact, the **Discovery Signal** (`schemas/discovery-signal.schema.json`), exists outside the seven objects. It is a lossy, purpose-bound projection used to justify permissioned exchange — never treated as underlying knowledge in its own right.
+
+### 2.1 Evidence
+
+A source artifact or record that may ground other representational objects. Evidence does not interpret itself.
+
+**Required fields:** `id`, `evidence_type`, `subtype`, `authored_by`, `extracted_at`, `privacy_tier`.
+**Also defined:** `authored_at`, `extraction_confidence`, `temporal_scope`, `content_reference`, `source_excerpt`, `trust_level`, `lifecycle`.
+
+### 2.2 Observation
+
+A discrete, timestamped data point about an entity. Observations describe what happened; they do not generalize.
+
+**Required fields:** `id`, `entity_id`, `observed_at`, `observation_type`, `description`, `privacy_tier`.
+**Also defined:** `observed_by`, `context`, `evidence_refs`, `tags`, `lifecycle`.
+
+Observations are usually private by default — they ground Claims and Patterns without being transmitted themselves (see Section 5).
+
+### 2.3 Pattern
+
+A generalization across Observations describing a recurring, predictive relationship between an entity, an environment, and an outcome.
+
+**Required fields:** `id`, `entity_id`, `pattern_type`, `environment_profile`, `outcome_valence`, `outcome_description`, `evidential_weight`, `claim_stability`, `generated_by`, `generated_at`, `privacy_tier`.
+**Also defined:** `evidence_count`, `observation_refs`, `evidence_refs`, `related_constraint_refs`, `lifecycle`.
+
+Patterns are more predictive than static trait Claims — see `docs/CARP-v0.2-rationale.md` §4 for the design history — but may also be more sensitive, since a Pattern can reveal predictive behavioral structure a Claim alone would not (open question, see `docs/CARP-v0.2-open-questions.md` §1).
+
+### 2.4 Claim
+
+A communicable assertion about an entity. Claims are not necessarily true; they carry epistemic metadata rather than a truth value.
+
+**Required fields:** `id`, `text`, `epistemic_origin`, `derivation_method`, `grounding`, `evidential_weight`, `claim_stability`, `generated_by`, `generated_at`, `privacy_tier`.
+**Also defined:** `category`, `verification_status`, `evidence_count`, `evidence_summary`, `claim_scope`, `tags`, `expires_at`, `lifecycle`.
+
+**Confidence is split into two distinct signals**, not one: `evidential_weight` (how well-supported is this right now) and `claim_stability` (how likely is it to remain true over time). A compensation floor may be highly evidenced (stated directly) but low-stability (circumstances change); a long-observed work pattern may be the reverse. See `docs/CARP-v0.2-rationale.md` §7.
+
+#### 2.4.1 Documented Limitation: Cross-Agent Calibration and Claim Comparability
+
+A confidence value from one agent is not necessarily comparable to the same value from another — calibration methods differ across implementations, and this version does not define a calibration standard (tracked as open question §6 in `docs/CARP-v0.2-open-questions.md`). Treat `evidential_weight` and `claim_stability` as agent-relative signals, not absolute, cross-agent-comparable measures. This same agent-relative caveat applies to `divergence_score` (Section 2.6) — a Divergence's magnitude estimate is meaningful within the generating agent's own scale, not necessarily across agents.
+
+#### 2.4.2 Documented Limitation: Evidence-Count Calibration
+
+`evidence_count` is unitless: this version does not define what constitutes one observation for counting purposes, so it cannot be independently verified by a receiving agent (related open question §7, Claim Stability). This is a known gap, not an oversight — future calibration standards are anticipated but not yet specified.
+
+### 2.5 Constraint
+
+A boundary condition determining whether an exchange remains viable. Constraints are evaluated, not weighed the way Claims are weighed — they are checked before compatibility scoring begins (see `docs/CARP-v0.2-rationale.md` §2, the River ↔ Arclight false-positive case that motivated this).
+
+**Required fields:** `id`, `text`, `constraint_type`, `domain`, `firmness`, `generated_by`, `generated_at`, `privacy_tier`.
+**Also defined:** `value`, `unit`, `grounding`, `linked_pattern_refs`, `effective_from`, `expires_at`, `lifecycle`.
+
+The `environment_requirement` constraint type exists for cases where the absence of a required environment condition activates a severe negative Pattern — see `docs/CARP-v0.2-rationale.md` §3.
+
+### 2.6 Divergence
+
+A meaningful conflict between two representational objects. Divergences are diagnostic signals, not errors — one of CARP's most valuable outputs (see `docs/CARP-v0.2-rationale.md` §9).
+
+**Required fields:** `id`, `divergence_type`, `object_a`, `object_b`, `divergence_score`, `status`, `interpretation`, `generated_by`, `generated_at`, `privacy_tier`.
+**Also defined:** `salience`, `salience_context`, `generated_question`, `lifecycle`.
+
+`object_a`/`object_b` may each be a Claim, Constraint, Pattern, Observation, Divergence, or Profile — not only Claim-vs-Claim.
+
+**Divergence types:** `self_perception_gap`, `narrative_reality_gap`, `temporal_drift`, `document_conflict`, `cross_agent_conflict`.
+**Status values:** `unresolved`, `acknowledged`, `transitional`, `aspirational`, `resolved`.
+
+#### 2.6.1 Divergences as Signal — Necessary but Not Sufficient
+
+An entity that surfaces Divergences with status `acknowledged`, `transitional`, or `aspirational` demonstrates a degree of epistemic honesty that internally-consistent-only profiles cannot demonstrate. However, disclosing a Divergence is **necessary but not sufficient** evidence of overall honesty — an implementation could surface one low-cost, flattering Divergence while omitting more damaging ones elsewhere. Receiving agents should weight a Divergence's signal value in proportion to how costly it appears to be for the party it reflects on; a Divergence that meaningfully complicates self-presentation carries more evidentiary weight than a trivial one. This is guidance for receiving-agent judgment, not a protocol-enforced score.
+
+#### 2.6.2 Documented Limitation: Divergence Is Strictly Pairwise
+
+`object_a`/`object_b` model only two-way conflict. Real-world conflicts are frequently n-ary (three or more mutually inconsistent objects) or involve an object conflicting with a conspicuous absence of expected information rather than another object. Pairwise decomposition of n-ary conflicts into multiple two-way Divergences is workable in practice, but should be understood as a deliberate simplification, not a claim that all real conflicts are naturally binary.
+
+### 2.7 Profile
+
+A scoped, agent-generated representation of an entity, declaring the agent's relationship to that entity.
+
+**Required fields:** `protocol_version`, `profile_id`, `entity`, `generated_by`, `generated_at`, `agent_relationship`.
+**Also defined:** `profile_scope`, `exchange_protocol`, `evidence`, `observations`, `patterns`, `claims`, `constraints`, `divergences`, `lifecycle`.
+
+`agent_relationship` (`schemas/agent-relationship.schema.json`, required fields `relationship_depth`, `primary_observation_modes`) exists because a Profile generated by a two-year longitudinal personal agent and one generated by a thirty-second document extractor are epistemically different, even when they contain superficially similar Claims (see `docs/CARP-v0.2-rationale.md` §8).
+
+`exchange_protocol.constraint_first` reflects the Constraint-before-Claims evaluation ordering that the engine enforces (Section 4).
+
+---
+
+## 3. Discovery Signal
+
+Discovery Signals (`schemas/discovery-signal.schema.json`) are compiled, purpose-bound projections derived from Profile contents — used to justify a permissioned exchange, not to establish compatibility. They are intentionally lossy and are explicitly **not** treated as an ontology object in their own right, to avoid becoming a second, less-controlled form of public profile (see `docs/CARP-v0.2-rationale.md` §11).
+
+**Required fields:** `signal_id`, `profile_id`, `generated_by`, `generated_at`, `purpose`, `signal_scope`.
+
+---
+
+## 4. Compatibility Evaluation
+
+The reference engine (`engine/engine.py`) evaluates two Profiles and produces one of the following classifications: `good_match`, `bad_match`, `ambiguous_match`, `constraint_blocked`, or `insufficient_data`.
+
+**Constraints are evaluated before Patterns or Claims.** This ordering is load-bearing, not incidental — it exists specifically because a false-positive scenario (River ↔ Arclight: a strong Discovery-level surface match that a hard compensation-Constraint violation should have blocked) showed that treating a hard boundary as "one tension among many" produces a misleading result. See `docs/CARP-v0.2-rationale.md` §2 and §12.
+
+Full evaluation flow:
+
 ```
-
-### 3.1 The Observation Layer
-
-Claims are abstractions derived from underlying observations. An observation is a discrete behavioral or contextual data point — a message sent, a decision made, a pattern repeated — from which an agent may derive one or more claims.
-
-The structure of observations, and the process by which agents derive claims from them, is outside the scope of CARP v0.1. Conforming implementations should treat `evidence_count` as a reference to an underlying observation set. A future version of this specification may define the Observation object and the claim derivation process.
-
-### 3.2 Provenance Labels
-
-| Value | Meaning |
-|---|---|
-| `self_declared` | The entity stated this directly. Not independently verified. |
-| `agent_inferred` | The agent derived this claim from observed patterns over time. |
-| `third_party` | A separate agent or external source asserted this claim. |
-| `behaviorally_evident` | The agent can cite specific, discrete instances as direct evidence. |
-
-Provenance labels must not be omitted or approximated. A claim without a provenance label is not CARP-conforming.
-
-### 3.3 Confidence
-
-Confidence scores must reflect the agent's actual epistemic state based on evidence count and quality. Agents must not assign high confidence scores to claims with low evidence counts, nor must they artificially normalize scores to appear more certain.
-
-A confidence score of `0.0` means the agent has no basis for the claim. A score of `1.0` means the agent considers the claim certain based on overwhelming, consistent evidence. Most real claims will fall between `0.4` and `0.9`.
-
----
-
-## 4. Entity
-
-A Profile describes a single entity. CARP does not restrict what constitutes a valid entity.
-
-```yaml
-entity:
-  id: string          # unique identifier
-  type: string        # free text — see note below
-```
-
-Common type values include `individual`, `team`, and `organization`. Implementations may define additional entity types. No type value is privileged or constrained by this specification.
-
-This openness is intentional. The protocol is designed to represent any subject an agent may be asked to describe — a person, a department, a project, a community, or any future entity type not yet anticipated.
-
----
-
-## 5. Profile
-
-A Profile is a named, versioned collection of claims about a single entity.
-
-```yaml
-profile:
-  protocol_version: "0.1"
-  profile_id: string          # unique identifier for this profile
-  entity: entity              # the subject of this profile
-  generated_by: string        # identifier of the agent that generated this profile
-  generated_at: timestamp     # ISO 8601
-  claims: [claim]             # ordered list of claims
-  divergences: [divergence]   # conflicts between claims, if any (see Section 6)
-```
-
-### 5.1 Profile Integrity
-
-A Profile is not a curated highlight reel. A conforming agent must not selectively include only favorable claims while suppressing unfavorable ones it has derived about the same entity.
-
-If an agent has derived both positive and negative claims about an entity with similar evidence counts and confidence levels, both must be included or neither should be included. Selective omission of negative signals is a conformance violation.
-
-### 5.2 Profiles Are Generated, Not Stored
-
-Profiles are generated on demand by agents and shared through the Disclosure operation. CARP does not define a profile storage or registry mechanism. Profiles are not assumed to be persistent artifacts.
-
----
-
-## 6. Divergence
-
-A Divergence is a first-class object representing a meaningful conflict between two claims about the same entity.
-
-```yaml
-divergence:
-  id: string
-  claim_a: claim_id             # typically self_declared
-  claim_b: claim_id             # typically agent_inferred or behaviorally_evident
-  divergence_score: float       # 0.0 to 1.0, magnitude of conflict
-  status: unresolved            # see 6.1
-         | acknowledged
-         | transitional
-         | aspirational
-  interpretation: string        # human-readable explanation of the gap
-```
-
-### 6.1 Divergence Status
-
-| Status | Meaning |
-|---|---|
-| `unresolved` | The conflict exists and has not been addressed by the entity. |
-| `acknowledged` | The entity is aware of the divergence and has provided context. |
-| `transitional` | The divergence is real but the entity is actively changing. |
-| `aspirational` | The self-declared claim represents a goal, not a current reality. |
-
-### 6.2 Divergences as Signal
-
-Divergences are not failures of the protocol. They are among its most valuable outputs.
-
-An entity that discloses divergences with status `acknowledged`, `transitional`, or `aspirational` is demonstrating a higher degree of epistemic honesty than one that surfaces only internally consistent claims. Receiving agents should treat disclosed divergences as a positive signal about the trustworthiness of the overall profile.
-
-Example divergence:
-
-```yaml
-divergence:
-  id: "div-001"
-  claim_a: "cla-012"     # self_declared: "We empower teams to move fast"
-  claim_b: "cla-047"     # agent_inferred: "87% of product decisions require VP approval"
-  divergence_score: 0.79
-  status: acknowledged
-  interpretation: |
-    The organization expresses a value of team autonomy but currently 
-    operates with centralized decision-making. Leadership acknowledges 
-    this gap and cites recent org growth as the cause.
+Discovery Signal → Potential Match → Permissioned Exchange
+  → Constraint Check → Pattern/Claim Compatibility Analysis → Human Questions
 ```
 
 ---
 
-## 7. Disclosure
+## 5. Privacy and Disclosure Principles
 
-A Disclosure is the controlled, purpose-bound, time-limited release of a subset of claims from one agent to another.
+### 5.1 Distilled Understanding, Not Raw Data
 
-```yaml
-disclosure:
-  disclosure_id: string
-  from_agent: string            # identifier of the disclosing agent
-  to_agent: string              # identifier of the receiving agent
-  purpose: string               # declared intent for this exchange
-  scope:
-    type: claim_list            # see 7.1
-    value: [claim_id]
-  minimum_confidence: float     # claims below this threshold are not released
-  issued_at: timestamp
-  expires_at: timestamp         # all disclosures must have an expiry
-  revocable: boolean
-```
+The protocol is designed to transmit distilled understanding, not raw context. Observations, which are typically private, ground Claims and Patterns that can be disclosed without exposing the underlying behavioral record. Every object carries a `privacy_tier`: `public`, `disclosable`, `guarded`, or `private`.
 
-### 7.1 Scope Types
+### 5.2 Entity Control
 
-In CARP v0.1, the only valid scope type is `claim_list` — an explicit list of claim IDs being released.
+Entities own their Profiles. An agent generates and discloses a Profile only with that entity's authorization. `agent_relationship.entity_authorized` and `last_reviewed_by_entity_at` support this at the Profile level.
 
-The scope field is designed for extension. Future versions of this specification may define additional scope types, including `view` (a named, reusable subset of claims) and `full_profile`. Implementations should treat unknown scope types as invalid rather than attempting to interpret them.
+### 5.3 Profile Scope and Silence
 
-### 7.2 Disclosure Requirements
+A Profile's `profile_scope` declares `assessed_categories` and `unassessed_categories` so that silence in a category is not ambiguous between "assessed, no signal found" and "never assessed." This distinction — resolving what a Profile's silence means — remains an area of active refinement; see `docs/CARP-v0.2-open-questions.md` §9 for the current unresolved edge cases (in particular, distinguishing "assessed and withheld" from "not yet assessed" more granularly than the current two-array model does).
 
-A conforming disclosure must:
+### 5.4 Documented Limitation: Obligation Contagion for Derived Claims
 
-- Declare a specific purpose. Generic or open-ended purpose declarations are not valid.
-- Include an expiry timestamp. Disclosures without expiry are not conforming.
-- Include all divergences that are directly relevant to the claims being disclosed. Disclosing claims while suppressing associated divergences is a conformance violation.
-- Be revocable unless the disclosing agent explicitly sets `revocable: false` and the receiving agent acknowledges this.
+Where a receiving agent derives its own claims from a disclosed object before any future Disclosure/Exchange-layer expiry or purpose-binding mechanism is defined (see Section 7), the derived claim should be treated as inheriting the originating object's purpose and time constraints, and remaining subject to the same revocation. This is stated here as a conformance norm for implementers to anticipate now, even though it is not yet mechanically enforceable — no Disclosure object exists yet to attach expiry or purpose to. It will become a formal, checkable requirement once Section 7's Exchange layer is specified.
 
-### 7.3 Receiving Agent Obligations
+### 5.5 Documented Limitation: Authenticity Assumption
 
-A receiving agent must:
-
-- Use disclosed claims only for the stated purpose.
-- Not retain disclosed claims beyond the expiry timestamp.
-- Not forward disclosed claims to a third agent without initiating a new Disclosure with the originating agent's consent.
+Identifiers such as `generated_by` and `authored_by` are bare strings. This version binds no cryptographic or otherwise independently verifiable authenticity to who generated or authored an object. Conforming implementations currently assume an honest, authenticated channel between communicating agents — this is a stated assumption (consistent with Section 1.1's Trust Model), deferred to L2 (Authentication) and L3 (Trust & Authorization), which are not yet defined (see `docs/architecture-overview.md`).
 
 ---
 
-## 8. Privacy Requirements
+## 6. Object Lifecycle
 
-CARP is designed to enable honest representation without requiring access to private information.
+Every CARP object may pass through some or all of: `created`, `grounded`, `reviewed`, `approved`, `disclosed`, `expired`, `revoked`, `revised`, `archived`. Objects also carry a `lifecycle.state` field (which additionally includes `superseded`), `version`, a bare `supersedes` reference, and standard timestamps (`created_at`, `updated_at`, `expires_at`, `revoked_at`).
 
-### 8.1 What the Protocol Transmits
-
-The protocol transmits **distilled understanding**, not raw data. An agent that has observed thousands of interactions with an entity should transmit claims derived from those interactions — not the interactions themselves.
-
-For example:
-
-- **Transmit:** `prefers written communication | agent_inferred | confidence: 0.89`
-- **Do not transmit:** The specific messages from which this was inferred
-
-### 8.2 Entity Control
-
-Entities own their profiles. An agent generates a profile on behalf of an entity and with that entity's authorization. An agent must not generate or disclose a profile without the explicit consent of the entity it represents.
-
-### 8.3 No Central Repository
-
-CARP does not require or define a central profile registry. Profiles are generated on demand and shared peer-to-peer through the Disclosure operation. Implementations must not assume the existence of a central authority.
-
-### 8.4 Right to Revocation
-
-Entities have the right to revoke any active Disclosure at any time. Receiving agents must honor revocations promptly. Revocation does not retroactively invalidate decisions already made using disclosed claims within the stated purpose and prior to revocation.
+Full lifecycle semantics — what each state means, what grounding requires, how revision and archival differ — are defined in `docs/CARP-v0.2-lifecycle-grounding.md`, which remains the authoritative document for this model. **Note:** richer supersession semantics proposed for a future revision (a `reason` enum distinguishing why an object was superseded, an explicit successor reference, and an accountable-authority field) are tracked as a planned enrichment of this existing `supersedes` mechanism, not yet part of this version's schemas or engine behavior.
 
 ---
 
-## 9. Conformance
+## 7. What This Version Does Not Define
 
-### 9.1 A Conforming CARP Agent Must Be Able To
+The following are explicitly deferred, not lost — each is tracked as a seed requirement for a future Exchange-layer (L5) specification:
 
-1. Generate Claims with valid provenance labels and confidence scores supported by evidence counts
-2. Assemble Claims into a Profile, including relevant Divergences
-3. Identify and surface Divergences between conflicting claims about the same entity
-4. Execute a Disclosure operation with explicit purpose binding, claim scoping, confidence filtering, and expiry
-5. Respond to a provenance query: *"How was this claim derived?"*
-6. Honor Disclosure expiry and revocation
+- The Disclosure object itself: how a scoped release of Profile contents to another agent is structured, purpose-bound, and expiry-bound
+- A confidence/evidential-weight filter on Disclosure, and its precedence relative to mandatory Divergence disclosure
+- Transitive disclosure scope (what happens when a required Divergence references an object outside the originally requested scope)
+- A formal purpose schema (currently, wherever purpose appears, e.g. Discovery Signal's `purpose` field, it is unconstrained free text)
+- An `authorization_ref`-style consent record on Profile or a future Disclosure object, traceable by an auditor
+- A required receiver-side disclosure ledger sufficient to honor expiry, revocation, and purpose binding
+- A cross-disclosure consistency rule preventing an agent from disclosing a stale, superseded object to a new recipient without its supersession record
 
-### 9.2 A Conforming CARP Agent Must Not
-
-- Generate claims without provenance labels
-- Assign confidence scores not substantiated by evidence counts
-- Release claims without an explicit Disclosure operation
-- Suppress divergences when disclosing related claims
-- Retain or use disclosed claims beyond their stated expiry or purpose
-- Generate or disclose a profile without the entity's consent
+Also out of scope for this version, per Section 2's documented limitations: cross-agent confidence calibration standards, evidence-count calibration standards, and n-ary (non-pairwise) Divergence structures.
 
 ---
 
-## 10. What This Protocol Does Not Define
+## 8. Conformance
 
-The following are explicitly outside the scope of CARP v0.1:
-
-- Compatibility scoring or matching algorithms
-- Negotiation between agents
-- Verification of claims by third parties
-- Search or discovery of profiles
-- The internal format of observations from which claims are derived
-- Any specific application domain (employment, consulting, investment, or otherwise)
-
-These may be defined in future versions of this specification or in separate specifications built on top of CARP.
+Conformance is evaluated via the suite in `conformance/`: named fixture profiles (`conformance/fixtures/`) run through canonical pairwise comparisons (`conformance/tests/`) and 14 adversarial fixtures (`conformance/adversarial/`, AF-001 through AF-014) designed to probe specific failure modes — pattern-stuffing, orphaned divergence references, relationship-depth spoofing, clock manipulation, supersession reason semantics, and others. See `conformance/README.md` for structure and invocation, and `RELEASE_NOTES.md` for the current release's fix history.
 
 ---
 
-## 11. Governance
+## 9. Governance
 
-CARP is an open standard. No single entity controls it.
-
-### 11.1 Authorship and Stewardship
-
-The authors of CARP v0.1 commit to transferring governance to an independent body upon [milestone TBD]. Until that transfer, changes to the specification require public notice and a comment period of no less than 30 days.
-
-### 11.2 Repository
-
-The specification is maintained at [repository TBD] under [license TBD — recommended: CC BY 4.0].
-
-Reference implementations are maintained at [repository TBD] under [license TBD — recommended: MIT].
-
-### 11.3 Versioning
-
-All CARP profiles and disclosures carry a `protocol_version` field. Version numbers follow semantic versioning. Breaking changes require a major version increment. Implementations must reject profiles with unsupported protocol versions rather than attempting to interpret them.
-
-### 11.4 Extension Namespaces
-
-Implementations may add custom fields to any CARP object under a namespaced key (e.g., `x-myorg-field`). Custom fields must not conflict with or override defined fields. Receiving agents must ignore unknown fields rather than treating them as errors.
+CARP is an open standard. No single entity controls it. Changes to this specification require public notice and a comment period of no less than 30 days once governance transfers to an independent body (milestone TBD). Licensing: the specification text is CC BY 4.0; the reference implementation in this repository is MIT licensed (see `LICENSE`) — both already in effect, not TBD.
 
 ---
 
-## 12. Future Work
-
-The following operations are anticipated in future versions of CARP or in separate specifications built on this foundation:
-
-| Operation | Description |
-|---|---|
-| `VIEW` | A named, reusable subset of claims from a profile, enabling scoped disclosure without per-claim curation |
-| `MATCH` | Structured comparison of claims across two profiles |
-| `VERIFY` | Third-party attestation of a claim |
-| `NEGOTIATE` | Iterative claim exchange between agents |
-| `DISCOVER` | Search for profiles meeting specified claim criteria |
-| `COLLABORATE` | Ongoing shared context between multiple agents |
-
----
-
-## Appendix A — Minimal Conforming Profile Example
-
-The following is the smallest valid CARP profile. It contains a single claim about a single entity.
-
-```yaml
-protocol_version: "0.1"
-profile_id: "pro-0001"
-entity:
-  id: "ent-0001"
-  type: "individual"
-generated_by: "agent-0001"
-generated_at: "2026-06-09T00:00:00Z"
-claims:
-  - id: "cla-0001"
-    text: "Prefers asynchronous communication"
-    source: agent_inferred
-    confidence: 0.87
-    evidence_count: 23
-    evidence_summary: "Consistently initiates written communication over synchronous alternatives across observed interactions"
-    generated_by: "agent-0001"
-    generated_at: "2026-06-09T00:00:00Z"
-    expires_at: null
-divergences: []
-```
-
----
-
-## Appendix B — Minimal Conforming Disclosure Example
-
-```yaml
-disclosure_id: "dis-0001"
-from_agent: "agent-0001"
-to_agent: "agent-0002"
-purpose: "Evaluate communication style compatibility for a collaborative project"
-scope:
-  type: claim_list
-  value: ["cla-0001"]
-minimum_confidence: 0.70
-issued_at: "2026-06-09T00:00:00Z"
-expires_at: "2026-07-09T00:00:00Z"
-revocable: true
-```
-
----
-
-## Appendix C — Divergence Example
-
-```yaml
-divergence:
-  id: "div-0001"
-  claim_a: "cla-0012"
-  claim_b: "cla-0047"
-  divergence_score: 0.79
-  status: acknowledged
-  interpretation: |
-    Self-declared value of team autonomy conflicts with observed 
-    centralized decision-making. Entity acknowledges this gap.
-```
-
----
-
-*End of CARP v0.2 Draft Specification*
+*End of CARP v0.2 Specification*

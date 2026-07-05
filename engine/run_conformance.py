@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the CARP v0.2.3 engine against the canonical conformance fixture pairs."""
+"""Run the CARP v0.2.4 engine against the canonical conformance fixture pairs."""
 from __future__ import annotations
 
 import argparse
@@ -11,18 +11,21 @@ from pathlib import Path
 
 def main() -> int:
     root = Path(__file__).resolve().parent
+    repo_root = root.parent
     parser = argparse.ArgumentParser(description="Run CARP canonical conformance checks.")
-    parser.add_argument("--engine", type=Path, default=root / "engine_v02_3.py")
-    parser.add_argument("--suite", type=Path, default=root / "carp_v022_conformance_suite")
+    parser.add_argument("--engine", type=Path, default=root / "engine.py")
+    parser.add_argument("--expected", type=Path, default=repo_root / "conformance" / "tests" / "expected-outcomes.json")
+    parser.add_argument("--fixtures", type=Path, default=repo_root / "conformance" / "fixtures")
+    parser.add_argument("--schema-dir", type=Path, default=repo_root / "schemas")
     parser.add_argument("--write-outputs", action="store_true", help="Write observed JSON outputs next to this script under examples/conformance_outputs.")
     args = parser.parse_args()
 
-    expected_path = args.suite / "docs" / "expected-outcomes.json"
-    fixtures_dir = args.suite / "fixtures"
-    schema_dir = args.suite / "schemas"
+    expected_path = args.expected
+    fixtures_dir = args.fixtures
+    schema_dir = args.schema_dir
     expected = json.loads(expected_path.read_text())
 
-    output_dir = root / "examples" / "conformance_outputs"
+    output_dir = repo_root / "examples" / "conformance_outputs"
     if args.write_outputs:
         output_dir.mkdir(parents=True, exist_ok=True)
 
