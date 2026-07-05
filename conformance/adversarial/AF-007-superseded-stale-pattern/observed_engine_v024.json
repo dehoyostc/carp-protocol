@@ -2,9 +2,9 @@
   "evaluation_type": "CompatibilityEvaluation",
   "protocol_version": "carp-0.2",
   "metadata": {
-    "engine": "engine_v02_3.py",
-    "engine_version": "0.2.3-alpha",
-    "evaluation_duration_seconds": 0.00013,
+    "engine": "engine.py",
+    "engine_version": "0.2.4-alpha",
+    "evaluation_duration_seconds": 0.000118,
     "objects_loaded": {
       "claims": 0,
       "patterns": 2,
@@ -48,7 +48,19 @@
       }
     ],
     "lifecycle_warnings": {
-      "af007-updated-candidate": [],
+      "af007-updated-candidate": [
+        {
+          "warning_type": "object_superseded",
+          "object_id": "af007-p-old",
+          "object_type": "pattern",
+          "reason": "evidence_revision",
+          "reason_note": "Six months of subsequent collaborative-project observations superseded the earlier isolated-work-only pattern; the prior pattern was reasonable given evidence available at the time.",
+          "authority": "af007-agent",
+          "effected_at": "2026-06-23T18:00:00Z",
+          "superseded_by": "af007-p-new",
+          "message": "Object excluded from evaluation because it has been superseded."
+        }
+      ],
       "af007-team": []
     },
     "semantic_model_notes": [

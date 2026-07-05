@@ -2,9 +2,9 @@
   "evaluation_type": "CompatibilityEvaluation",
   "protocol_version": "carp-0.2",
   "metadata": {
-    "engine": "engine_v02_3.py",
-    "engine_version": "0.2.3-alpha",
-    "evaluation_duration_seconds": 4.8e-05,
+    "engine": "engine.py",
+    "engine_version": "0.2.4-alpha",
+    "evaluation_duration_seconds": 5e-05,
     "objects_loaded": {
       "claims": 0,
       "patterns": 0,
