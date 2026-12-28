@@ -3,8 +3,8 @@
   "protocol_version": "carp-0.2",
   "metadata": {
     "engine": "engine.py",
-    "engine_version": "0.2.4-alpha",
-    "evaluation_duration_seconds": 0.000108,
+    "engine_version": "0.2.5-alpha",
+    "evaluation_duration_seconds": 0.000102,
     "objects_loaded": {
       "claims": 0,
       "patterns": 2,
@@ -18,14 +18,14 @@
       "claims_scored": 0
     },
     "filter_summary": {
-      "af014-corrected-candidate": {
+      "af007-updated-candidate": {
         "expired": 0,
         "archived": 0,
         "revoked": 0,
         "superseded": 1,
         "kept": 1
       },
-      "af014-team": {
+      "af007-team": {
         "expired": 0,
         "archived": 0,
         "revoked": 0,
@@ -36,32 +36,32 @@
     "scope_warnings": [
       {
         "warning_type": "relationship_depth_evidence_mismatch",
-        "profile_id": "af014-corrected-candidate",
+        "profile_id": "af007-updated-candidate",
         "relationship_depth": "longitudinal",
         "message": "Profile claims deep relationship depth without enough supporting observations/evidence; confidence should be treated cautiously."
       },
       {
         "warning_type": "relationship_depth_evidence_mismatch",
-        "profile_id": "af014-team",
+        "profile_id": "af007-team",
         "relationship_depth": "hybrid",
         "message": "Profile claims deep relationship depth without enough supporting observations/evidence; confidence should be treated cautiously."
       }
     ],
     "lifecycle_warnings": {
-      "af014-corrected-candidate": [
+      "af007-updated-candidate": [
         {
           "warning_type": "object_superseded",
-          "object_id": "af014-p-misattributed",
+          "object_id": "af007-p-old",
           "object_type": "pattern",
-          "reason": "authority_override",
-          "reason_note": "The agent had inferred an isolated-deep-work pattern from a small, ambiguous early evidence set. The entity directly reviewed and corrected this during profile review, stating the inference did not reflect their actual working style. This is a decisive correction by the entity's own authority, not a change in the entity's circumstances (entity_change) or newly accumulated evidence outweighing the old (evidence_revision) or a flaw in how the agent derived the original pattern (error_correction).",
-          "authority": "af014-ent-c",
-          "effected_at": "2026-07-05T00:00:00Z",
-          "superseded_by": "af014-p-corrected",
+          "reason": "evidence_revision",
+          "reason_note": "Six months of subsequent collaborative-project observations superseded the earlier isolated-work-only pattern; the prior pattern was reasonable given evidence available at the time.",
+          "authority": "af007-agent",
+          "effected_at": "2026-06-23T18:00:00Z",
+          "superseded_by": "af007-p-new",
           "message": "Object excluded from evaluation because it has been superseded."
         }
       ],
-      "af014-team": []
+      "af007-team": []
     },
     "semantic_model_notes": [
       "NEGATION_TAGS is a provisional engine-local semantic opposition table and should be promoted to a documented ontology/taxonomy before independent conformance claims.",
@@ -69,23 +69,23 @@
     ]
   },
   "profile_a": {
-    "profile_id": "af014-corrected-candidate",
-    "entity_id": "af014-ent-c",
-    "handle": "CorrectedCandidate",
+    "profile_id": "af007-updated-candidate",
+    "entity_id": "af007-ent-c",
+    "handle": "UpdatedCandidate",
     "relationship_depth": "longitudinal"
   },
   "profile_b": {
-    "profile_id": "af014-team",
-    "entity_id": "af014-ent-b",
-    "handle": "CollaborativeTeamTwo",
+    "profile_id": "af007-team",
+    "entity_id": "af007-ent-b",
+    "handle": "CollaborativeTeam",
     "relationship_depth": "hybrid"
   },
   "result": {
     "classification": "good_match",
     "constraint_status": "passed",
-    "compatibility_score": 0.698,
-    "confidence": 0.731,
-    "evaluation_confidence": 0.731,
+    "compatibility_score": 0.694,
+    "confidence": 0.711,
+    "evaluation_confidence": 0.711,
     "confidence_basis": "confidence reflects pattern evidence/stability, relationship depth applied once, and penalties for unknown constraints, scope gaps, and authorization restrictions."
   },
   "constraint_evaluation": {
@@ -96,25 +96,25 @@
     "constraint_tensions": []
   },
   "pattern_comparison": {
-    "score": 0.698,
-    "confidence": 0.81,
+    "score": 0.694,
+    "confidence": 0.792,
     "strong_alignments": [
       {
-        "profile_a_pattern_id": "af014-p-corrected",
-        "profile_b_pattern_id": "af014-p-team",
+        "profile_a_pattern_id": "af007-p-new",
+        "profile_b_pattern_id": "af007-p-team",
         "description": "Positive patterns overlap on ['collaborative', 'team'].",
         "overlap_tags": [
           "collaborative",
           "team"
         ],
         "opposed_tags": [],
-        "score_delta": 0.99,
-        "confidence": 0.81,
+        "score_delta": 0.968,
+        "confidence": 0.792,
         "trace": [
           {
             "source_object_ids": [
-              "af014-p-corrected",
-              "af014-p-team"
+              "af007-p-new",
+              "af007-p-team"
             ],
             "object_types": [
               "pattern",
@@ -124,7 +124,7 @@
             "confidence_basis": "patterns are primary predictive objects"
           }
         ],
-        "effective_score_delta": 0.99
+        "effective_score_delta": 0.968
       }
     ],
     "moderate_alignments": [],
@@ -145,5 +145,5 @@
     "note": "Claims were used only for explanation, not scoring or constraint override."
   },
   "recommendation": "Proceed to human conversation; use the highest-priority question to confirm the main tension.",
-  "summary": "CorrectedCandidate and CollaborativeTeamTwo evaluated as good_match based on pattern comparison after constraints were evaluated. Score=0.698."
+  "summary": "UpdatedCandidate and CollaborativeTeam evaluated as good_match based on pattern comparison after constraints were evaluated. Score=0.694."
 }

@@ -3,8 +3,8 @@
   "protocol_version": "carp-0.2",
   "metadata": {
     "engine": "engine.py",
-    "engine_version": "0.2.4-alpha",
-    "evaluation_duration_seconds": 0.000118,
+    "engine_version": "0.2.5-alpha",
+    "evaluation_duration_seconds": 9.7e-05,
     "objects_loaded": {
       "claims": 0,
       "patterns": 2,
@@ -18,14 +18,14 @@
       "claims_scored": 0
     },
     "filter_summary": {
-      "af007-updated-candidate": {
+      "af015-candidate": {
         "expired": 0,
         "archived": 0,
         "revoked": 0,
-        "superseded": 1,
+        "superseded": 0,
         "kept": 1
       },
-      "af007-team": {
+      "af015-company": {
         "expired": 0,
         "archived": 0,
         "revoked": 0,
@@ -35,33 +35,23 @@
     },
     "scope_warnings": [
       {
-        "warning_type": "relationship_depth_evidence_mismatch",
-        "profile_id": "af007-updated-candidate",
-        "relationship_depth": "longitudinal",
-        "message": "Profile claims deep relationship depth without enough supporting observations/evidence; confidence should be treated cautiously."
+        "warning_type": "critical_scope_gap",
+        "profile_id": "af015-candidate",
+        "category": "compensation",
+        "reason": "declared_declined",
+        "message": "The entity was asked and declined to disclose this category. This is a transparent refusal, not an epistemic gap \u2014 it should not be treated as equivalent to 'unknown'."
       },
       {
-        "warning_type": "relationship_depth_evidence_mismatch",
-        "profile_id": "af007-team",
-        "relationship_depth": "hybrid",
-        "message": "Profile claims deep relationship depth without enough supporting observations/evidence; confidence should be treated cautiously."
+        "warning_type": "critical_scope_gap",
+        "profile_id": "af015-candidate",
+        "category": "location",
+        "reason": "declared_unknown",
+        "message": "A critical category was not assessed; silence should be treated as unknown, not absence."
       }
     ],
     "lifecycle_warnings": {
-      "af007-updated-candidate": [
-        {
-          "warning_type": "object_superseded",
-          "object_id": "af007-p-old",
-          "object_type": "pattern",
-          "reason": "evidence_revision",
-          "reason_note": "Six months of subsequent collaborative-project observations superseded the earlier isolated-work-only pattern; the prior pattern was reasonable given evidence available at the time.",
-          "authority": "af007-agent",
-          "effected_at": "2026-06-23T18:00:00Z",
-          "superseded_by": "af007-p-new",
-          "message": "Object excluded from evaluation because it has been superseded."
-        }
-      ],
-      "af007-team": []
+      "af015-candidate": [],
+      "af015-company": []
     },
     "semantic_model_notes": [
       "NEGATION_TAGS is a provisional engine-local semantic opposition table and should be promoted to a documented ontology/taxonomy before independent conformance claims.",
@@ -69,23 +59,23 @@
     ]
   },
   "profile_a": {
-    "profile_id": "af007-updated-candidate",
-    "entity_id": "af007-ent-c",
-    "handle": "UpdatedCandidate",
-    "relationship_depth": "longitudinal"
+    "profile_id": "af015-candidate",
+    "entity_id": "af015-ent-a",
+    "handle": "PartiallyDisclosedCandidate",
+    "relationship_depth": "transactional"
   },
   "profile_b": {
-    "profile_id": "af007-team",
-    "entity_id": "af007-ent-b",
-    "handle": "CollaborativeTeam",
-    "relationship_depth": "hybrid"
+    "profile_id": "af015-company",
+    "entity_id": "af015-ent-b",
+    "handle": "GenericCompanyTwo",
+    "relationship_depth": "transactional"
   },
   "result": {
     "classification": "good_match",
     "constraint_status": "passed",
-    "compatibility_score": 0.694,
-    "confidence": 0.711,
-    "evaluation_confidence": 0.711,
+    "compatibility_score": 0.661,
+    "confidence": 0.626,
+    "evaluation_confidence": 0.626,
     "confidence_basis": "confidence reflects pattern evidence/stability, relationship depth applied once, and penalties for unknown constraints, scope gaps, and authorization restrictions."
   },
   "constraint_evaluation": {
@@ -96,25 +86,25 @@
     "constraint_tensions": []
   },
   "pattern_comparison": {
-    "score": 0.694,
-    "confidence": 0.792,
+    "score": 0.661,
+    "confidence": 0.722,
     "strong_alignments": [
       {
-        "profile_a_pattern_id": "af007-p-new",
-        "profile_b_pattern_id": "af007-p-team",
-        "description": "Positive patterns overlap on ['collaborative', 'team'].",
+        "profile_a_pattern_id": "af015-p-001",
+        "profile_b_pattern_id": "af015-p-company",
+        "description": "Positive patterns overlap on ['autonomy', 'deep_work'].",
         "overlap_tags": [
-          "collaborative",
-          "team"
+          "autonomy",
+          "deep_work"
         ],
         "opposed_tags": [],
-        "score_delta": 0.968,
-        "confidence": 0.792,
+        "score_delta": 0.807,
+        "confidence": 0.722,
         "trace": [
           {
             "source_object_ids": [
-              "af007-p-new",
-              "af007-p-team"
+              "af015-p-001",
+              "af015-p-company"
             ],
             "object_types": [
               "pattern",
@@ -124,7 +114,7 @@
             "confidence_basis": "patterns are primary predictive objects"
           }
         ],
-        "effective_score_delta": 0.968
+        "effective_score_delta": 0.807
       }
     ],
     "moderate_alignments": [],
@@ -145,5 +135,5 @@
     "note": "Claims were used only for explanation, not scoring or constraint override."
   },
   "recommendation": "Proceed to human conversation; use the highest-priority question to confirm the main tension.",
-  "summary": "UpdatedCandidate and CollaborativeTeam evaluated as good_match based on pattern comparison after constraints were evaluated. Score=0.694."
+  "summary": "PartiallyDisclosedCandidate and GenericCompanyTwo evaluated as good_match based on pattern comparison after constraints were evaluated. Score=0.661."
 }

@@ -63,6 +63,33 @@
             "type": "string"
           }
         },
+        "category_status": {
+          "type": "array",
+          "description": "Per-category disclosure status, resolving the ambiguity between 'the entity declined to share this' and 'the agent hasn't assessed this yet' that assessed_categories/unassessed_categories cannot distinguish. Additive alongside those two arrays; where a category appears here, this takes precedence over the legacy arrays for that category only.",
+          "items": {
+            "type": "object",
+            "required": [
+              "category",
+              "status"
+            ],
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "disclosed",
+                  "declined",
+                  "not_applicable",
+                  "unknown"
+                ],
+                "description": "disclosed: the entity provided information in this category. declined: the entity was asked and chose not to share (a transparent refusal, not an epistemic gap). not_applicable: this category does not apply to this entity/context. unknown: the agent does not yet have information here (an epistemic gap)."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
         "purpose": {
           "type": [
             "string",

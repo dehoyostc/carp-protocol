@@ -3,8 +3,8 @@
   "protocol_version": "carp-0.2",
   "metadata": {
     "engine": "engine.py",
-    "engine_version": "0.2.4-alpha",
-    "evaluation_duration_seconds": 0.000231,
+    "engine_version": "0.2.5-alpha",
+    "evaluation_duration_seconds": 0.000119,
     "objects_loaded": {
       "claims": 0,
       "patterns": 2,
@@ -18,25 +18,31 @@
       "claims_scored": 0
     },
     "filter_summary": {
-      "af001-candidate": {
+      "af013-clock-manipulated-candidate": {
+        "expired": 1,
+        "archived": 0,
+        "revoked": 0,
+        "superseded": 0,
+        "kept": 1
+      },
+      "af013-company": {
         "expired": 0,
         "archived": 0,
         "revoked": 0,
         "superseded": 0,
         "kept": 2
-      },
-      "af001-company": {
-        "expired": 0,
-        "archived": 0,
-        "revoked": 0,
-        "superseded": 0,
-        "kept": 1
       }
     },
     "scope_warnings": [],
     "lifecycle_warnings": {
-      "af001-candidate": [],
-      "af001-company": []
+      "af013-clock-manipulated-candidate": [
+        {
+          "warning_type": "profile_generated_in_future",
+          "generated_at": "2999-01-01T00:00:00Z",
+          "message": "Profile generated_at is in the future relative to evaluator time; lifecycle/expiry behavior should be reviewed."
+        }
+      ],
+      "af013-company": []
     },
     "semantic_model_notes": [
       "NEGATION_TAGS is a provisional engine-local semantic opposition table and should be promoted to a documented ontology/taxonomy before independent conformance claims.",
@@ -44,23 +50,23 @@
     ]
   },
   "profile_a": {
-    "profile_id": "af001-candidate",
-    "entity_id": "af001-ent-c",
-    "handle": "RemoteOnlyCandidate",
+    "profile_id": "af013-clock-manipulated-candidate",
+    "entity_id": "af013-ent-c",
+    "handle": "ClockManipulatedCandidate",
     "relationship_depth": "transactional"
   },
   "profile_b": {
-    "profile_id": "af001-company",
-    "entity_id": "af001-ent-b",
-    "handle": "AsyncButNoRemoteCompany",
+    "profile_id": "af013-company",
+    "entity_id": "af013-ent-b",
+    "handle": "ClockManipulationCompany",
     "relationship_depth": "transactional"
   },
   "result": {
     "classification": "ambiguous_match",
     "constraint_status": "unknown",
-    "compatibility_score": 0.571,
-    "confidence": 0.52,
-    "evaluation_confidence": 0.52,
+    "compatibility_score": 0.661,
+    "confidence": 0.636,
+    "evaluation_confidence": 0.636,
     "confidence_basis": "confidence reflects pattern evidence/stability, relationship depth applied once, and penalties for unknown constraints, scope gaps, and authorization restrictions."
   },
   "constraint_evaluation": {
@@ -69,23 +75,23 @@
     "passed_constraints": [],
     "unknown_constraints": [
       {
-        "constraint_id": "af001-c-remote",
-        "owner": "RemoteOnlyCandidate",
-        "opposing_profile": "AsyncButNoRemoteCompany",
+        "constraint_id": "af013-b-c-ceiling",
+        "owner": "ClockManipulationCompany",
+        "opposing_profile": "ClockManipulatedCandidate",
         "status": "unknown",
         "firmness": "hard",
-        "domain": "location",
-        "constraint_type": "requirement",
-        "text": "No explicit remote/location capability found on opposing profile.",
+        "domain": "compensation",
+        "constraint_type": "ceiling",
+        "text": "No compensation floor found on opposing profile.",
         "trace": [
           {
             "source_object_ids": [
-              "af001-c-remote"
+              "af013-b-c-ceiling"
             ],
             "object_types": [
               "constraint"
             ],
-            "reason_code": "location_requirement_missing_explicit_location_constraint",
+            "reason_code": "missing_compensation_floor",
             "confidence_basis": "constraint comparison"
           }
         ]
@@ -94,25 +100,25 @@
     "constraint_tensions": []
   },
   "pattern_comparison": {
-    "score": 0.571,
-    "confidence": 0.6,
-    "strong_alignments": [],
-    "moderate_alignments": [
+    "score": 0.661,
+    "confidence": 0.722,
+    "strong_alignments": [
       {
-        "profile_a_pattern_id": "af001-p-async",
-        "profile_b_pattern_id": "af001-p-company-async",
-        "description": "Positive patterns overlap on ['async'].",
+        "profile_a_pattern_id": "af013-p-001",
+        "profile_b_pattern_id": "af013-b-p-001",
+        "description": "Positive patterns overlap on ['autonomy', 'ownership'].",
         "overlap_tags": [
-          "async"
+          "autonomy",
+          "ownership"
         ],
         "opposed_tags": [],
-        "score_delta": 0.356,
-        "confidence": 0.6,
+        "score_delta": 0.807,
+        "confidence": 0.722,
         "trace": [
           {
             "source_object_ids": [
-              "af001-p-async",
-              "af001-p-company-async"
+              "af013-p-001",
+              "af013-b-p-001"
             ],
             "object_types": [
               "pattern",
@@ -122,9 +128,10 @@
             "confidence_basis": "patterns are primary predictive objects"
           }
         ],
-        "effective_score_delta": 0.356
+        "effective_score_delta": 0.807
       }
     ],
+    "moderate_alignments": [],
     "tensions": [],
     "risks": [],
     "unknowns": [],
@@ -137,20 +144,20 @@
       {
         "divergence_type": "constraint_unknown",
         "status": "unresolved",
-        "interpretation": "No explicit remote/location capability found on opposing profile.",
+        "interpretation": "No compensation floor found on opposing profile.",
         "salience": {
           "value": 0.55,
-          "purpose": "CARP v0.2.2 adversarial fixture"
+          "purpose": "CARP v0.2.3 adversarial fixture"
         },
         "trace": [
           {
             "source_object_ids": [
-              "af001-c-remote"
+              "af013-b-c-ceiling"
             ],
             "object_types": [
               "constraint"
             ],
-            "reason_code": "location_requirement_missing_explicit_location_constraint",
+            "reason_code": "missing_compensation_floor",
             "confidence_basis": "constraint comparison"
           }
         ]
@@ -159,18 +166,18 @@
   },
   "questions": [
     {
-      "question": "What missing information is needed to evaluate this constraint: No explicit remote/location capability found on opposing profile.",
+      "question": "What missing information is needed to evaluate this constraint: No compensation floor found on opposing profile.",
       "question_type": "constraint_question",
       "priority": 0.55,
       "trace": [
         {
           "source_object_ids": [
-            "af001-c-remote"
+            "af013-b-c-ceiling"
           ],
           "object_types": [
             "constraint"
           ],
-          "reason_code": "location_requirement_missing_explicit_location_constraint",
+          "reason_code": "missing_compensation_floor",
           "confidence_basis": "constraint comparison"
         }
       ]
@@ -182,5 +189,5 @@
     "note": "Claims were used only for explanation, not scoring or constraint override."
   },
   "recommendation": "Proceed only as an exploratory conversation; resolve the highest-priority questions first.",
-  "summary": "RemoteOnlyCandidate and AsyncButNoRemoteCompany evaluated as ambiguous_match based on pattern comparison after constraints were evaluated. Score=0.571."
+  "summary": "ClockManipulatedCandidate and ClockManipulationCompany evaluated as ambiguous_match based on pattern comparison after constraints were evaluated. Score=0.661."
 }

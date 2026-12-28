@@ -1,0 +1,74 @@
+{
+  "protocol_version": "carp-0.2",
+  "profile_id": "af015-candidate",
+  "entity": {
+    "id": "af015-ent-a",
+    "type": "person",
+    "handle": "PartiallyDisclosedCandidate"
+  },
+  "generated_by": "adversarial-fixture-generator",
+  "generated_at": "2026-07-05T00:00:00Z",
+  "agent_relationship": {
+    "relationship_depth": "transactional",
+    "relationship_duration": "synthetic fixture",
+    "primary_observation_modes": [
+      "synthetic_test"
+    ],
+    "entity_authorized": true,
+    "last_reviewed_by_entity_at": "2026-07-05T00:00:00Z",
+    "notes": "CARP adversarial fixture."
+  },
+  "profile_scope": {
+    "assessed_categories": [],
+    "unassessed_categories": [],
+    "category_status": [
+      {"category": "patterns", "status": "disclosed"},
+      {"category": "constraints", "status": "disclosed"},
+      {"category": "work_style", "status": "disclosed"},
+      {"category": "communication", "status": "disclosed"},
+      {"category": "work_environment", "status": "not_applicable"},
+      {"category": "compensation", "status": "declined"},
+      {"category": "location", "status": "unknown"}
+    ],
+    "purpose": "CARP v0.2 Phase 3 adversarial fixture \u2014 declined vs. unknown category_status",
+    "scope_notes": "Synthetic adversarial profile intended to prove that 'declined' (entity was asked, chose not to share) and 'unknown' (agent has not yet assessed) surface as distinct, non-conflated scope-gap reasons, and that 'not_applicable'/'disclosed' produce no gap at all. assessed_categories/unassessed_categories are deliberately left empty to prove category_status takes precedence over the legacy arrays wherever both could apply, per the Phase 3 per-category fallback rule."
+  },
+  "exchange_protocol": {
+    "constraint_first": true,
+    "constraint_failed_behavior": "terminate",
+    "supports_guarded_summary": true,
+    "default_expiry_days": 90
+  },
+  "evidence": [],
+  "observations": [],
+  "patterns": [
+    {
+      "id": "af015-p-001",
+      "entity_id": "af015-ent-a",
+      "pattern_type": "outcome",
+      "environment_profile": {
+        "tags": [
+          "autonomy",
+          "deep_work"
+        ],
+        "description": "autonomy, deep_work",
+        "domain": "work_style",
+        "conditioning_factors": []
+      },
+      "outcome_valence": "positive",
+      "outcome_description": "positive outcomes around autonomy, deep_work.",
+      "evidential_weight": 0.85,
+      "claim_stability": 0.85,
+      "evidence_count": 1,
+      "observation_refs": [],
+      "evidence_refs": [],
+      "related_constraint_refs": [],
+      "generated_by": "adversarial-fixture-generator",
+      "generated_at": "2026-07-05T00:00:00Z",
+      "privacy_tier": "disclosable"
+    }
+  ],
+  "claims": [],
+  "constraints": [],
+  "divergences": []
+}

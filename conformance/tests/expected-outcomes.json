@@ -13,8 +13,9 @@
         "marcus.profile.json",
         "vantage.profile.json"
       ],
-      "expected": "bad_match",
-      "notes": "Environment requirement and work mode mismatch."
+      "expected": "constraint_blocked",
+      "notes": "2026-12-28 implementer correction. Marcus requires collaboration. Vantage works in isolation. This hard requirement blocks before scoring, as in AF-002.",
+      "blocking_constraint_id": "mar-con-001"
     },
     {
       "pair": [

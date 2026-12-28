@@ -1,46 +1,18 @@
-# Conformance Suite
+# CARP conformance checks
 
-This directory contains the CARP v0.2 conformance suite, adversarial fixtures, and test runner.
+Run these commands from the repository root after [setup](../README.md#try-it-locally).
 
-## Structure
+| Command | What it checks |
+| --- | --- |
+| `python conformance/tests/validate_conformance.py` | Validates the schema definitions and 39 profiles, including both sides of each adversarial case. |
+| `python engine/run_conformance.py` | Runs five [canonical comparisons](tests/expected-outcomes.json). Blocked cases must skip pattern scoring and return a null score. |
+| `python engine/run_adversarial.py` | Compares 15 cases with their expected behaviors. A missing fixture directory or input file fails the default run. |
+| `python -m examples.location --check` | Compares three fresh runs with the values in the [offline example](../demos/index.html). |
 
-```
-conformance/
-├── tests/          — conformance test runner and expected outcomes
-├── fixtures/       — named entity profiles used in conformance tests
-└── adversarial/    — adversarial fixtures (AF-001 through AF-014)
-```
+Each [adversarial case](adversarial/manifest.json) includes two input profiles, a README, an `expected_result.json` file and an `observed_engine_v025.json` snapshot. Expected results describe the required behavior. Observed files show one run and include timing information.
 
-## Running conformance tests
+For example, [AF-009](adversarial/AF-009-pattern-stuffing/) checks whether repeated weak patterns can produce a strong match. The [v0.2.2 snapshot](adversarial/AF-009-pattern-stuffing/observed_engine_v022.json) preserves the older behavior. The current evaluator caps contributions by tag group.
 
-```bash
-python engine/run_conformance.py
-```
+## Updating examples
 
-## Running adversarial fixtures
-
-```bash
-python engine/run_adversarial.py
-```
-
-## Adversarial fixtures
-
-Each `AF-XXX` folder contains:
-- `README.md` — description of the adversarial scenario
-- `profile_a.json` / `profile_b.json` — input profiles
-- `expected_result.json` — what a conforming engine must produce
-- `observed_engine_v024.json` — actual output from the current engine (v0.2.4-alpha)
-
-### Historical: AF-009 (pattern stuffing), fixed in v0.2.3
-
-AF-009 tests that a candidate with 50 low-evidence duplicate positive patterns
-does not auto-promote to `good_match`.
-
-**Status:** Fixed in v0.2.3 and still correct in v0.2.4. The engine correctly produces `ambiguous_match`
-via `MAX_POSITIVE_TAG_GROUP_DELTA` capping. Prior v0.2.2 behavior
-(incorrectly passing) is preserved in `observed_engine_v022_results.json`
-for reference.
-
-The v0.2.2 conformance suite reported 13/13 passes despite this check not
-being enforced — the key mismatch meant the pattern stuffing test was not
-actually validated. This is documented here for transparency.
+Use `--write-outputs` on either engine runner to regenerate its snapshots. Use `python -m examples.location --refresh` to update the demo after reviewing a changed result. These operations leave test expectations untouched.
