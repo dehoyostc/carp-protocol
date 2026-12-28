@@ -1,135 +1,73 @@
-# CARP — Confidence-Aware Representation Protocol
+# CARP · Confidence-Aware Representation Protocol
 
-**CARP** is an open protocol for structured, privacy-preserving communication between AI agents acting on behalf of people and organizations. It defines how agents describe entities through confidence-weighted, provenance-labeled claims — and how those representations are exchanged safely across agent systems built by different organizations.
+[![CARP checks](https://github.com/dehoyostc/carp-protocol/actions/workflows/conformance.yml/badge.svg?branch=main)](https://github.com/dehoyostc/carp-protocol/actions/workflows/conformance.yml)
+**Draft specification v0.2** · **Python evaluator v0.2.5-alpha**
 
----
+CARP is a format for AI agents to describe people and organizations. It keeps a claim connected to its source, the evidence supporting it and any evidence that conflicts with it.
 
-## The problem
+**Would you tell someone a job is remote because the team works asynchronously?** A person who needs remote work has a hard requirement. A team’s communication style alone leaves that requirement unresolved.
 
-AI agents can now reason, search, plan, and act. What they cannot do — safely, consistently, across systems — is represent the humans and organizations they serve to each other.
+## Change one fact
 
-Today, when two AI agents need to exchange information about a person or organization, there is no shared format, no authorization layer, no principled way to say: *here is what I know, here is how confident I am, here is what I am permitted to share, and here is where the evidence contradicts itself.*
+These three evaluations use the same synthetic candidate, employer and work patterns. Only the employer’s location policy changes.
 
-The result is unstructured disclosure, incompatible representations, and no privacy guarantees.
+| Employer’s policy | Location check | Fit score | Evaluator result |
+| --- | --- | ---: | --- |
+| Unspecified | Unknown | 0.675 | `ambiguous_match` |
+| Fully remote | Pass | 0.675 | `good_match` |
+| On-site required | Block | Skipped | `constraint_blocked` |
 
-CARP is an attempt to define the infrastructure layer that makes honest, structured, privacy-preserving agent-to-agent communication possible.
+The first two scores are identical. Confirmation changes what the evaluator can conclude. A direct conflict stops scoring altogether. The score is a heuristic. It has no established relationship to the probability of success.
 
----
+[Inspect the Python example](examples/location.py) · [Read the specification](specs/CARP-v0.2.md) · [Explore related work](docs/why-now.md)
 
-## What this repository contains
+## Try it locally
 
-| Directory | Contents |
-|---|---|
-| `specs/` | CARP v0.2 specification |
-| `docs/` | Architecture overview, design principles, rationale, ontology |
-| `schemas/` | JSON schemas for all CARP v0.2 objects |
-| `engine/` | Reference implementation (Python, v0.2.4-alpha) |
-| `conformance/` | Conformance suite, fixtures, and 14 adversarial tests |
-| `examples/` | Example exchange outputs across named fixture pairs |
-| `demos/` | Interactive HTML demos of agent exchange and profile recovery |
+From the root of a checkout, using Python 3.12 on macOS or Linux, run the following commands. No API key or model download is needed.
 
-## Roadmap
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m examples.location
+```
 
-| Status | Item |
-|---|---|
-| ✓ | CARP representation specification (v0.2) |
-| ✓ | JSON schemas for all core objects |
-| ✓ | Reference implementation (Python) |
-| ✓ | Conformance suite with named fixture pairs |
-| ✓ | Adversarial test suite (AF-001 through AF-014) |
-| Next | Discovery layer (DISCOVER operation) |
-| Next | Trust & authorization layer (L3) |
-| Next | Negotiation protocol (L6 — MATCH, COMPARE, NEGOTIATE) |
-| Next | Multi-agent interoperability across independent implementations |
+For a visual walkthrough, open [demos/index.html](demos/index.html) from the checkout in a browser. It shows the same three results using sample data with invented people and organizations. The [exchange mock-up](demos/carp-exchange-visualizer.html) illustrates a possible future interaction using fictional data.
 
----
+## Inspect the evidence
 
-## Core concepts
+| Question | What to look for |
+| --- | --- |
+| [What if someone contradicts their own work history?](conformance/adversarial/AF-006-contradictory-profile/observed_engine_v025.json) | The evaluator preserves the conflict and generates a follow-up question. Self-description adds no points. |
+| [Can a repeated pattern inflate the score?](conformance/adversarial/AF-009-pattern-stuffing/) | The evaluator caps contributions from repeated groups of tags. |
+| [What happens when a person corrects an inference?](conformance/adversarial/AF-014-authority-override-supersession/observed_engine_v025.json) | The old pattern drops out of scoring. The record keeps the reason and the successor’s ID. |
+| [Did the person decline to share, or does the agent lack information?](conformance/adversarial/AF-015-declined-vs-unknown-category-status/observed_engine_v025.json) | The two cases have different warning codes. The current confidence calculation gives both the same weight. |
 
-CARP v0.2 separates representation into seven first-class objects rather than one overloaded primitive (v0.1 built everything from a single Claim — see `docs/CARP-v0.2-rationale.md` for why that changed):
+## Run the checks
 
-**Evidence** — a source artifact or record that may ground other objects (a document, an observation, an attestation).
-
-**Observation** — a discrete, timestamped data point about an entity.
-
-**Pattern** — a generalization across observations: a recurring, predictive relationship between an entity, an environment, and an outcome.
-
-**Claim** — a communicable assertion about an entity. Not a fact. An assertion with explicit uncertainty (confidence split into evidential weight and stability — see `docs/CARP-v0.2-ontology.md`).
-
-**Constraint** — a boundary condition determining whether an exchange remains viable at all, evaluated before any Claim or Pattern is scored.
-
-**Divergence** — a first-class object representing a meaningful conflict between two representational objects. Not an error. Signal.
-
-**Profile** — a scoped, agent-generated representation of an entity, containing the objects above plus the agent's declared relationship to that entity.
-
-The protocol is designed around **epistemic transparency rather than certainty**.
-
-**Not yet defined in this version:** Disclosure — the controlled, purpose-bound, time-limited release of a Profile to another agent — is deliberately deferred to a future Exchange-layer specification. See `specs/CARP-v0.2.md` §7 for the full list of what's intentionally out of scope for v0.2.
-
----
-
-## Quick start
-
-Run the reference implementation and verify that all conformance and adversarial tests pass.
-
-```bash
-pip install -r requirements.txt
+```sh
+python conformance/tests/validate_conformance.py
 python engine/run_conformance.py
 python engine/run_adversarial.py
+python -m examples.location --check
 ```
 
----
+The [suite](conformance/README.md) covers 39 synthetic profiles, five canonical comparisons and 15 adversarial cases. The last command checks the demo against fresh evaluator output.
 
-## Architecture
+## How this was built
 
-CARP is a layered stack. The full layer definitions:
+T.C. de Hoyos led the product design, defined the behavior to test and made the final design decisions. Claude and ChatGPT drafted substantial portions of the implementation, fixtures and documentation, and reviewed each other’s work.
 
-```
-L7  Application (hiring, matching, investing — built on CARP, not part of it)
-L6  Negotiation (MATCH, COMPARE, NEGOTIATE — planned)
-L5  Exchange    (DISCLOSE, VERIFY — not yet defined, planned)
-L4  Representation ◄── CARP (this repo)
-L3  Trust & Authorization (planned)
-L2  Authentication (planned — likely DIDs + VCs)
-L1  Transport (delegated to HTTPS, MCP, etc.)
-```
+One review caught a disagreement between a test and a rule. [Marcus](conformance/fixtures/marcus.profile.json) requires collaboration. [Vantage](conformance/fixtures/vantage.profile.json) describes isolated work. An older test expected a low match. The [hard-constraint case](conformance/adversarial/AF-002-hard-environment-requirement/) showed why the evaluator should stop earlier. The test now checks which requirement blocked the comparison and confirms that the evaluator skipped scoring.
 
-See `docs/architecture-overview.md` for the full layer definitions.
+## Scope and limits
 
----
+- The [schemas](schemas/) describe evidence, observations, patterns, claims, constraints, divergences and profiles. The [reference evaluator](engine/engine.py) compares two supplied profiles using deterministic rules. It runs without an LLM.
+- The evaluator assumes the caller has permission to use the data. It cannot verify sources, enforce disclosure permissions or negotiate agreements. The [architecture](docs/architecture-overview.md) separates those proposed capabilities from the implementation.
+- These examples test rule behavior. They establish neither predictive accuracy nor fairness in hiring. Use synthetic data for exploration.
 
-## Status
+[Design principles](docs/CARP-design-principles.md) · [Design rationale](docs/CARP-v0.2-rationale.md) · [Release notes](RELEASE_NOTES.md)
 
-**Alpha (v0.2.4).** The representation layer (L4), schemas, reference engine, conformance suite, and adversarial tests are implemented. Negotiation (L6) and trust (L3) layers remain future work.
+## License
 
-See `RELEASE_NOTES.md` for what is and is not working in the current release.
-
----
-
-## Design principles
-
-> **Reality Over Narrative**
->
-> Representation should optimize for evidence and uncertainty, not persuasion.
-
-Existing representation systems are optimized for narrative — resumes, job descriptions, LinkedIn profiles. CARP is built on the opposite premise: confidence over certainty, divergence as signal, transparency over persuasion.
-
-See `docs/CARP-design-principles.md` for the full constitutional document.
-
----
-
-## Governance
-
-CARP is intended to be an open standard with no single controlling entity.
-
-The specification is maintained under CC BY 4.0. Reference implementations are MIT licensed. Feedback via issues. As the project matures toward wider adoption, governance will transfer to an independent body.
-
----
-
-## Why now
-
-The infrastructure question — how do AI agents represent the entities they serve, and how do they exchange that representation safely — is being answered today by default, through ad hoc application logic that is not interoperable, not auditable, and not designed to handle the privacy and authorization requirements the problem demands.
-
-CARP is an attempt to define that standard before the ecosystem calcifies around incompatible conventions.
-
-See `docs/why-now.md` for the full argument.
+The specification text is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The code is licensed under the [MIT License](LICENSE).

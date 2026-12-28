@@ -1,13 +1,6 @@
 # CARP v0.3 — Knowledge Layers
-### Foundational Architecture Document
 
----
-
-> **⚠ Repository-consistency note (added during v0.2 reconciliation, 2026-07-05):** This document describes concepts — "Belief Graph," "Reconciliation Engine," "CARP Projection," "CARP Axioms" — that do not appear anywhere in this repository's actual v0.2 implementation (`specs/CARP-v0.2.md`, `docs/CARP-v0.2-ontology.md`, `schemas/`, `engine/engine.py`). No "CARP Axioms" document exists in this repository despite being referenced here as a prerequisite. This document's relationship to the current v0.2 protocol — whether it represents abandoned early exploration, a still-intended future direction, or draft material from a different phase of work — could not be determined from repository context and needs a decision from the repository owner: keep as forward-looking roadmap material (clearly relocated/labeled as such), or archive/remove. Until that decision is made, treat this document as **not part of the current CARP v0.2 specification** — nothing in `specs/`, `schemas/`, or `engine/` depends on or implements anything described below.
-
----
-
-
+> **Archived design exploration.** This early draft uses historical terminology. The [v0.2 specification](../../specs/CARP-v0.2.md) describes the implemented format.
 
 ## Abstract
 
@@ -18,7 +11,7 @@ This document establishes Knowledge Layers as a foundational architectural conce
 ## Status of This Document
 
 **Version:** 0.3 (draft)
-**Status:** Foundational — intended to be read before schema definitions
+**Status:** Archived proposal
 **Relationship to prior versions:** Extends CARP v0.2. Does not alter existing object definitions, lifecycle rules, or conformance requirements. Introduces two new concepts (Knowledge Layers, CARP Projection) and one new domain (Cognitive Dynamics).
 
 ---
