@@ -1,6 +1,6 @@
 """Replay AF-010 with only the employer's location policy varied.
 
-Run from the repository root with python -m examples.location.
+Run with python -m examples.location or python examples/location.py.
 The browser demo carries a small snapshot of these results for offline use.
 """
 from __future__ import annotations
@@ -8,11 +8,16 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if __package__ in (None, ""):
+    # Direct execution puts examples/ on sys.path instead of the repository root.
+    sys.path.insert(0, str(ROOT))
 
 from engine.engine import CompatibilityEvaluator
 
-ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "conformance" / "adversarial" / "AF-010-hidden-dealbreaker"
 DEMO = ROOT / "demos" / "index.html"
 

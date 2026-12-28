@@ -24,4 +24,6 @@ jobs:
       - name: Check adversarial cases
         run: python engine/run_adversarial.py
       - name: Compare demo with evaluator
-        run: python -m examples.location --check
+        run: |
+          python -m examples.location --check
+          python examples/location.py --check

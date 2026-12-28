@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://agent-communication-protocol.org/schemas/carp/pattern-v0.2.schema.json",
   "title": "CARP Pattern v0.2",
-  "description": "A recurring relationship across observations. Patterns are predictive and often drive compatibility reasoning.",
+  "description": "A recurring relationship across observations. The reference evaluator compares patterns to assess compatibility. Predictive accuracy remains untested.",
   "type": "object",
   "required": [
     "id",

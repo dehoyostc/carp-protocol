@@ -2,6 +2,8 @@
 
 ## v0.2.5-alpha
 
+The July 5, 2026 summary was posted without the v0.2.5 code. This release adds that implementation.
+
 This alpha adds an optional way to distinguish information a person declined to share from information an agent lacks. The [release summary](docs/releases/CARP-v0.2.5-Release-Summary.md) includes an example and migration guidance.
 
 - Profiles can set `category_status` for individual categories. Unlisted categories continue to use the older arrays.

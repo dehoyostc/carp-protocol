@@ -133,7 +133,7 @@ observation:
 
 ### Definition
 
-A Pattern is a generalization across observations. Patterns describe recurring tendencies, especially relationships between an entity, an environment, and an outcome. Patterns are predictive.
+A Pattern is a generalization across observations. Patterns describe recurring tendencies, especially relationships between an entity, an environment, and an outcome. Predictive accuracy remains untested.
 
 ### Examples
 

@@ -169,7 +169,7 @@
               "pattern"
             ],
             "reason_code": "positive_positive_tag_overlap",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ],
         "effective_score_delta": 0.768
@@ -199,7 +199,7 @@
               "pattern"
             ],
             "reason_code": "mixed_valence_pattern_tension",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ]
       },
@@ -224,7 +224,7 @@
               "pattern"
             ],
             "reason_code": "mixed_valence_pattern_tension",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ]
       }
@@ -251,7 +251,7 @@
               "pattern"
             ],
             "reason_code": "negative_pattern_activated_by_opposing_environment",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ]
       }
@@ -307,7 +307,7 @@
               "pattern"
             ],
             "reason_code": "negative_pattern_activated_by_opposing_environment",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ]
       },
@@ -330,7 +330,7 @@
               "pattern"
             ],
             "reason_code": "mixed_valence_pattern_tension",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ]
       },
@@ -353,7 +353,7 @@
               "pattern"
             ],
             "reason_code": "mixed_valence_pattern_tension",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ]
       },
@@ -396,7 +396,7 @@
             "pattern"
           ],
           "reason_code": "negative_pattern_activated_by_opposing_environment",
-          "confidence_basis": "patterns are primary predictive objects"
+          "confidence_basis": "the evaluator compares patterns for compatibility"
         }
       ]
     },
@@ -432,7 +432,7 @@
             "pattern"
           ],
           "reason_code": "mixed_valence_pattern_tension",
-          "confidence_basis": "patterns are primary predictive objects"
+          "confidence_basis": "the evaluator compares patterns for compatibility"
         }
       ]
     },
@@ -451,7 +451,7 @@
             "pattern"
           ],
           "reason_code": "mixed_valence_pattern_tension",
-          "confidence_basis": "patterns are primary predictive objects"
+          "confidence_basis": "the evaluator compares patterns for compatibility"
         }
       ]
     },

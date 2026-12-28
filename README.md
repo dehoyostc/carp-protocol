@@ -32,6 +32,8 @@ python -m pip install -r requirements.txt
 python -m examples.location
 ```
 
+You can also run `python examples/location.py` directly.
+
 For a visual walkthrough, open [demos/index.html](demos/index.html) from the checkout in a browser. It shows the same three results using sample data with invented people and organizations. The [exchange mock-up](demos/carp-exchange-visualizer.html) illustrates a possible future interaction using fictional data.
 
 ## Inspect the evidence

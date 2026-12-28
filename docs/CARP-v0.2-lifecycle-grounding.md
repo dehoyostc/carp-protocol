@@ -189,7 +189,7 @@ Observations are usually private. They may be referenced but not transmitted. Ob
 
 ### Pattern
 
-Patterns may strengthen, weaken, split, or decay. Patterns may require re-evaluation when new Observations contradict them. Patterns may be more sensitive than Claims because they reveal predictive behavioral structure.
+Patterns may strengthen, weaken, split, or decay. Patterns may require re-evaluation when new Observations contradict them. Patterns may be more sensitive than Claims because they can reveal the circumstances in which a person struggled or thrived.
 
 ### Claim
 

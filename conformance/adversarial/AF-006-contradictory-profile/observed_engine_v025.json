@@ -100,7 +100,7 @@
               "pattern"
             ],
             "reason_code": "negative_pattern_activated_by_opposing_environment",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ]
       }
@@ -156,7 +156,7 @@
               "pattern"
             ],
             "reason_code": "negative_pattern_activated_by_opposing_environment",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ]
       }
@@ -178,7 +178,7 @@
             "pattern"
           ],
           "reason_code": "negative_pattern_activated_by_opposing_environment",
-          "confidence_basis": "patterns are primary predictive objects"
+          "confidence_basis": "the evaluator compares patterns for compatibility"
         }
       ]
     },

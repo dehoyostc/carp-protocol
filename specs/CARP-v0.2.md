@@ -49,7 +49,7 @@ CARP v0.2 separates representational knowledge into **seven first-class objects*
 |---|---|---|
 | **Evidence** | What source artifact exists? | `schemas/evidence.schema.json` |
 | **Observation** | What discrete thing happened? | `schemas/observation.schema.json` |
-| **Pattern** | What recurring, predictive tendency does the evidence support? | `schemas/pattern.schema.json` |
+| **Pattern** | What relationship recurs across observations? | `schemas/pattern.schema.json` |
 | **Claim** | What communicable assertion can be made? | `schemas/claim.schema.json` |
 | **Constraint** | What boundary condition determines viability? | `schemas/constraint.schema.json` |
 | **Divergence** | Where do two representational objects meaningfully conflict? | `schemas/divergence.schema.json` |
@@ -77,12 +77,12 @@ Observations are usually private by default — they ground Claims and Patterns 
 
 ### 2.3 Pattern
 
-A generalization across Observations describing a recurring, predictive relationship between an entity, an environment, and an outcome.
+A Pattern describes a recurring relationship between an entity, an environment and an outcome across Observations.
 
 **Required fields:** `id`, `entity_id`, `pattern_type`, `environment_profile`, `outcome_valence`, `outcome_description`, `evidential_weight`, `claim_stability`, `generated_by`, `generated_at`, `privacy_tier`.
 **Also defined:** `evidence_count`, `observation_refs`, `evidence_refs`, `related_constraint_refs`, `lifecycle`.
 
-Patterns are more predictive than static trait Claims — see `docs/CARP-v0.2-rationale.md` §4 for the design history — but may also be more sensitive, since a Pattern can reveal predictive behavioral structure a Claim alone would not (open question, see `docs/CARP-v0.2-open-questions.md` §1).
+The reference evaluator uses Patterns to compare environments. **Predictive accuracy remains untested**, including whether Patterns predict outcomes better than static trait Claims. Patterns may reveal sensitive details about when a person struggled or thrived. See the [design rationale](../docs/CARP-v0.2-rationale.md#4-why-patterns-became-first-class-objects) and [disclosure questions](../docs/CARP-v0.2-open-questions.md#1-pattern-disclosure-authorization).
 
 ### 2.4 Claim
 

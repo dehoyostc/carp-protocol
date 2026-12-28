@@ -694,7 +694,7 @@ class PatternComparator:
             "tag_group_key": [va or "", vb or "", *sorted(tags_a), "::", *sorted(tags_b)],
             "score_delta": round(delta, 3),
             "confidence": round(confidence, 3),
-            "trace": [TraceBuilder.make([pa.get("id", ""), pb.get("id", "")], ["pattern", "pattern"], reason, "patterns are primary predictive objects")],
+            "trace": [TraceBuilder.make([pa.get("id", ""), pb.get("id", "")], ["pattern", "pattern"], reason, "the evaluator compares patterns for compatibility")],
         }
 
     def _opposition(self, a: set, b: set) -> set:

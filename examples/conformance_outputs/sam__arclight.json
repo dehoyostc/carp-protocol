@@ -176,7 +176,7 @@
               "pattern"
             ],
             "reason_code": "positive_positive_tag_overlap",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ],
         "effective_score_delta": 1.0
