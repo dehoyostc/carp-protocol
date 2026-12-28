@@ -7,6 +7,10 @@ CARP is a format for AI agents to describe people and organizations. It keeps a 
 
 **Would you tell someone a job is remote because the team works asynchronously?** A person who needs remote work has a hard requirement. A team’s communication style alone leaves that requirement unresolved.
 
+**[Try the interactive demo](https://dehoyostc.github.io/carp-protocol/)** · [See a proposed exchange](https://dehoyostc.github.io/carp-protocol/carp-exchange-visualizer.html)
+
+[![CARP example showing why an asynchronous team still needs to confirm remote eligibility](https://dehoyostc.github.io/carp-protocol/location.png)](https://dehoyostc.github.io/carp-protocol/)
+
 ## Change one fact
 
 These three evaluations use the same synthetic candidate, employer and work patterns. Only the employer’s location policy changes.
