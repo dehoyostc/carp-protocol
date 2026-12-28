@@ -3,8 +3,8 @@
   "protocol_version": "carp-0.2",
   "metadata": {
     "engine": "engine.py",
-    "engine_version": "0.2.4-alpha",
-    "evaluation_duration_seconds": 0.000136,
+    "engine_version": "0.2.5-alpha",
+    "evaluation_duration_seconds": 0.000135,
     "objects_loaded": {
       "claims": 2,
       "patterns": 1,

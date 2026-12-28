@@ -1,0 +1,29 @@
+name: CARP checks
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - name: Validate schemas and profiles
+        run: python conformance/tests/validate_conformance.py
+      - name: Check canonical pairs
+        run: python engine/run_conformance.py
+      - name: Check adversarial cases
+        run: python engine/run_adversarial.py
+      - name: Compare demo with evaluator
+        run: |
+          python -m examples.location --check
+          python examples/location.py --check

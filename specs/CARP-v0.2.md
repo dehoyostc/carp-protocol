@@ -5,14 +5,13 @@
 
 ## Status of This Document
 
-**Version:** 0.2 (corresponds to engine release `v0.2.4-alpha`)
+**Version:** 0.2 (corresponds to engine release `v0.2.5-alpha`)
 **Status:** Draft specification, canonical
-**Repository:** `github.com/dehoyostc/agent-communication-protocol`
-**License:** This specification's text is maintained under CC BY 4.0. Reference implementations (including this repository's `engine/`) are MIT licensed, per the repository's `LICENSE` file and `README.md`.
+**Repository:** [CARP](https://github.com/dehoyostc/carp-protocol)
 
-**This document replaces the previous `specs/CARP-v0.2.md`, which was an unrevised copy of the v0.1 Claim/Profile/Divergence/Disclosure spec under a renamed file. It described a different, superseded object model than the one actually implemented in `engine/engine.py` and defined in `schemas/`. This version describes what is actually shipped.**
+**License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for the specification text and [MIT](../LICENSE) for code.
 
-For the conceptual design record of *why* the object model changed between v0.1 and v0.2, see `docs/CARP-v0.2-rationale.md`. For the object lifecycle and grounding model, see `docs/CARP-v0.2-lifecycle-grounding.md`. For unresolved design questions, see `docs/CARP-v0.2-open-questions.md`. This document is the normative summary of all three, plus the trust-model and documented-limitation additions below.
+See the [design rationale](../docs/CARP-v0.2-rationale.md), [lifecycle model](../docs/CARP-v0.2-lifecycle-grounding.md) and [open questions](../docs/CARP-v0.2-open-questions.md) for background.
 
 ---
 
@@ -50,7 +49,7 @@ CARP v0.2 separates representational knowledge into **seven first-class objects*
 |---|---|---|
 | **Evidence** | What source artifact exists? | `schemas/evidence.schema.json` |
 | **Observation** | What discrete thing happened? | `schemas/observation.schema.json` |
-| **Pattern** | What recurring, predictive tendency does the evidence support? | `schemas/pattern.schema.json` |
+| **Pattern** | What relationship recurs across observations? | `schemas/pattern.schema.json` |
 | **Claim** | What communicable assertion can be made? | `schemas/claim.schema.json` |
 | **Constraint** | What boundary condition determines viability? | `schemas/constraint.schema.json` |
 | **Divergence** | Where do two representational objects meaningfully conflict? | `schemas/divergence.schema.json` |
@@ -78,12 +77,12 @@ Observations are usually private by default — they ground Claims and Patterns 
 
 ### 2.3 Pattern
 
-A generalization across Observations describing a recurring, predictive relationship between an entity, an environment, and an outcome.
+A Pattern describes a recurring relationship between an entity, an environment and an outcome across Observations.
 
 **Required fields:** `id`, `entity_id`, `pattern_type`, `environment_profile`, `outcome_valence`, `outcome_description`, `evidential_weight`, `claim_stability`, `generated_by`, `generated_at`, `privacy_tier`.
 **Also defined:** `evidence_count`, `observation_refs`, `evidence_refs`, `related_constraint_refs`, `lifecycle`.
 
-Patterns are more predictive than static trait Claims — see `docs/CARP-v0.2-rationale.md` §4 for the design history — but may also be more sensitive, since a Pattern can reveal predictive behavioral structure a Claim alone would not (open question, see `docs/CARP-v0.2-open-questions.md` §1).
+The reference evaluator uses Patterns to compare environments. **Predictive accuracy remains untested**, including whether Patterns predict outcomes better than static trait Claims. Patterns may reveal sensitive details about when a person struggled or thrived. See the [design rationale](../docs/CARP-v0.2-rationale.md#4-why-patterns-became-first-class-objects) and [disclosure questions](../docs/CARP-v0.2-open-questions.md#1-pattern-disclosure-authorization).
 
 ### 2.4 Claim
 
@@ -104,7 +103,7 @@ A confidence value from one agent is not necessarily comparable to the same valu
 
 ### 2.5 Constraint
 
-A boundary condition determining whether an exchange remains viable. Constraints are evaluated, not weighed the way Claims are weighed — they are checked before compatibility scoring begins (see `docs/CARP-v0.2-rationale.md` §2, the River ↔ Arclight false-positive case that motivated this).
+A boundary condition determining whether an exchange remains viable. The evaluator checks constraints before scoring patterns. See [the River and Arclight example](../docs/CARP-v0.2-rationale.md) for the motivation.
 
 **Required fields:** `id`, `text`, `constraint_type`, `domain`, `firmness`, `generated_by`, `generated_at`, `privacy_tier`.
 **Also defined:** `value`, `unit`, `grounding`, `linked_pattern_refs`, `effective_from`, `expires_at`, `lifecycle`.
@@ -154,16 +153,11 @@ Discovery Signals (`schemas/discovery-signal.schema.json`) are compiled, purpose
 
 ## 4. Compatibility Evaluation
 
-The reference engine (`engine/engine.py`) evaluates two Profiles and produces one of the following classifications: `good_match`, `bad_match`, `ambiguous_match`, `constraint_blocked`, or `insufficient_data`.
+The [reference evaluator](../engine/engine.py) reads two supplied Profiles. It excludes inactive records, checks Constraints, compares Patterns where appropriate, then generates explanations and questions. It uses Claims for explanation only.
 
-**Constraints are evaluated before Patterns or Claims.** This ordering is load-bearing, not incidental — it exists specifically because a false-positive scenario (River ↔ Arclight: a strong Discovery-level surface match that a hard compensation-Constraint violation should have blocked) showed that treating a hard boundary as "one tension among many" produces a misleading result. See `docs/CARP-v0.2-rationale.md` §2 and §12.
+A failed hard Constraint yields `constraint_blocked` with a null score and zero Pattern comparisons. When no comparable Patterns remain and no hard Constraint blocks the comparison, the result is `insufficient_data`. Scored comparisons can produce `good_match`, `moderate_high_with_tensions`, `ambiguous_match` or `bad_match`.
 
-Full evaluation flow:
-
-```
-Discovery Signal → Potential Match → Permissioned Exchange
-  → Constraint Check → Pattern/Claim Compatibility Analysis → Human Questions
-```
+The reference implementation uses application-specific heuristics. Its scores have no established predictive calibration. Discovery and permissioned exchange are outside this local evaluation.
 
 ---
 
@@ -171,15 +165,37 @@ Discovery Signal → Potential Match → Permissioned Exchange
 
 ### 5.1 Distilled Understanding, Not Raw Data
 
-The protocol is designed to transmit distilled understanding, not raw context. Observations, which are typically private, ground Claims and Patterns that can be disclosed without exposing the underlying behavioral record. Every object carries a `privacy_tier`: `public`, `disclosable`, `guarded`, or `private`.
+The protocol is designed to transmit distilled understanding, not raw context. Observations, which are typically private, ground Claims and Patterns that can be disclosed without exposing the underlying behavioral record. Each Evidence, Observation, Pattern, Claim, Constraint and Divergence carries a `privacy_tier`: `public`, `disclosable`, `guarded`, or `private`.
 
 ### 5.2 Entity Control
 
-Entities own their Profiles. An agent generates and discloses a Profile only with that entity's authorization. `agent_relationship.entity_authorized` and `last_reviewed_by_entity_at` support this at the Profile level.
+Entities own their Profiles. An agent generates and discloses a Profile only with that entity's authorization. `agent_relationship.entity_authorized` and `last_reviewed_by_entity_at` record declarations at the Profile level. The evaluator cannot verify consent or enforce these labels.
 
 ### 5.3 Profile Scope and Silence
 
-A Profile's `profile_scope` declares `assessed_categories` and `unassessed_categories` so that silence in a category is not ambiguous between "assessed, no signal found" and "never assessed." This distinction — resolving what a Profile's silence means — remains an area of active refinement; see `docs/CARP-v0.2-open-questions.md` §9 for the current unresolved edge cases (in particular, distinguishing "assessed and withheld" from "not yet assessed" more granularly than the current two-array model does).
+The optional `profile_scope.category_status` array records what a missing or present category means. For example, this Profile fragment records two different reasons for missing information.
+
+```json
+{
+  "profile_scope": {
+    "category_status": [
+      {"category": "compensation", "status": "declined"},
+      {"category": "location", "status": "unknown"}
+    ]
+  }
+}
+```
+
+| Status | Meaning | Reference warning reason for a critical category |
+| --- | --- | --- |
+| `declined` | The person or organization chose to withhold the information. | `declared_declined` |
+| `unknown` | The agent lacks information. | `declared_unknown` |
+| `disclosed` | The information was provided. | None |
+| `not_applicable` | The category does not apply in this context. | None |
+
+An explicit entry takes precedence for its category only. Other categories use the existing `assessed_categories` and `unassessed_categories` arrays. The evaluator flags explicitly unassessed critical categories as `declared_unassessed`. It also flags patterns, constraints and work style as `not_declared_assessed` when neither array accounts for them.
+
+In the reference evaluator, each critical scope gap reduces pre-clamp compatibility confidence by 0.03 when patterns are compared. This includes both refusals and unknowns. The two reasons remain distinct in the output. Applications should respect an explicit refusal when choosing follow-up questions. See [AF-015](../conformance/adversarial/AF-015-declined-vs-unknown-category-status/).
 
 ### 5.4 Documented Limitation: Obligation Contagion for Derived Claims
 
@@ -195,7 +211,11 @@ Identifiers such as `generated_by` and `authored_by` are bare strings. This vers
 
 Every CARP object may pass through some or all of: `created`, `grounded`, `reviewed`, `approved`, `disclosed`, `expired`, `revoked`, `revised`, `archived`. Objects also carry a `lifecycle.state` field (which additionally includes `superseded`), `version`, a bare `supersedes` reference, and standard timestamps (`created_at`, `updated_at`, `expires_at`, `revoked_at`).
 
-Full lifecycle semantics — what each state means, what grounding requires, how revision and archival differ — are defined in `docs/CARP-v0.2-lifecycle-grounding.md`, which remains the authoritative document for this model. **Note:** richer supersession semantics proposed for a future revision (a `reason` enum distinguishing why an object was superseded, an explicit successor reference, and an accountable-authority field) are tracked as a planned enrichment of this existing `supersedes` mechanism, not yet part of this version's schemas or engine behavior.
+The seven core schemas support `lifecycle.supersedes`, `superseded_by`, `reason`, `reason_note`, `authority` and `effected_at`. The four named reasons are `evidence_revision`, `error_correction`, `entity_change` and `authority_override`.
+
+When a successor names the earlier record in `lifecycle.supersedes`, the evaluator excludes the earlier record and reports an `object_superseded` warning. It reads the reason and authority from the successor when available. A record explicitly marked `superseded` also drops out of evaluation, even if the successor is absent. Compare [AF-007](../conformance/adversarial/AF-007-superseded-stale-pattern/) and [AF-014](../conformance/adversarial/AF-014-authority-override-supersession/).
+
+See the [lifecycle and grounding model](../docs/CARP-v0.2-lifecycle-grounding.md) for the design background.
 
 ---
 
@@ -217,13 +237,15 @@ Also out of scope for this version, per Section 2's documented limitations: cros
 
 ## 8. Conformance
 
-Conformance is evaluated via the suite in `conformance/`: named fixture profiles (`conformance/fixtures/`) run through canonical pairwise comparisons (`conformance/tests/`) and 14 adversarial fixtures (`conformance/adversarial/`, AF-001 through AF-014) designed to probe specific failure modes — pattern-stuffing, orphaned divergence references, relationship-depth spoofing, clock manipulation, supersession reason semantics, and others. See `conformance/README.md` for structure and invocation, and `RELEASE_NOTES.md` for the current release's fix history.
+Conformance is evaluated via the suite in `conformance/`: named fixture profiles (`conformance/fixtures/`) run through canonical pairwise comparisons (`conformance/tests/`) and 15 adversarial fixtures (`conformance/adversarial/`, AF-001 through AF-015) designed to probe specific failure modes — pattern-stuffing, orphaned divergence references, relationship-depth spoofing, clock manipulation, supersession reason semantics, and others. See `conformance/README.md` for structure and invocation, and `RELEASE_NOTES.md` for the current release's fix history.
 
 ---
 
 ## 9. Governance
 
-CARP is an open standard. No single entity controls it. Changes to this specification require public notice and a comment period of no less than 30 days once governance transfers to an independent body (milestone TBD). Licensing: the specification text is CC BY 4.0; the reference implementation in this repository is MIT licensed (see `LICENSE`) — both already in effect, not TBD.
+CARP is an open draft. The proposed governance model calls for public notice and a comment period of at least 30 days for specification changes once governance transfers to an independent body. The timing of that transfer remains open.
+
+The specification text is licensed under CC BY 4.0 and the code under [MIT](../LICENSE).
 
 ---
 

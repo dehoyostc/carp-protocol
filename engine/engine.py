@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CARP v0.2.4 deterministic compatibility engine.
+CARP v0.2.5 deterministic compatibility engine.
 
 Design commitments:
 - Constraints are evaluated before compatibility.
@@ -126,6 +126,21 @@ class LoadedProfile:
         return set(map(str.lower, self.raw.get("profile_scope", {}).get("unassessed_categories") or []))
 
     @property
+    def category_status(self) -> Dict[str, str]:
+        """Per-category status from the new category_status array (Phase 3, CARP v0.2).
+        Maps lowercased category name -> status (disclosed | declined | not_applicable | unknown).
+        Empty dict if the profile doesn't use this field, in which case callers fall back
+        to assessed_categories/unassessed_categories."""
+        entries = self.raw.get("profile_scope", {}).get("category_status") or []
+        result: Dict[str, str] = {}
+        for entry in entries:
+            category = entry.get("category")
+            status = entry.get("status")
+            if category and status:
+                result[str(category).lower()] = str(status).lower()
+        return result
+
+    @property
     def entity_authorized(self) -> Optional[bool]:
         return self.raw.get("agent_relationship", {}).get("entity_authorized")
 
@@ -147,7 +162,7 @@ class ProfileLoader:
         self.schema_dir = schema_dir
         self.profile_schema: Optional[Dict[str, Any]] = None
         self.validator = None
-        if schema_dir and (schema_dir / "profile.schema.json").exists():
+        if schema_dir is not None:
             self.profile_schema = json.loads((schema_dir / "profile.schema.json").read_text())
             self.validator = self._build_validator(schema_dir, self.profile_schema)
 
@@ -162,22 +177,14 @@ class ProfileLoader:
         Registering each schema under both its filename and its declared $id lets that
         relative resolution succeed regardless of which form a $ref uses.
 
-        Falls back to a bare validator (no registry) if the `referencing` library isn't
-        available, i.e. jsonschema < 4.18 — cross-file refs will not resolve in that
-        fallback case, matching the previous (broken) behavior rather than raising a new
-        error, since requirements.txt specifies jsonschema>=4.18.0 going forward.
+        An explicit schema directory requests validation. Never silently skip it.
         """
-        if not jsonschema:
-            return None
+        if jsonschema is None or Registry is None:
+            raise RuntimeError("Schema validation requires python -m pip install -r requirements.txt")
         validator_cls = jsonschema.validators.validator_for(profile_schema)
-        if Registry is None:
-            return validator_cls(profile_schema)
         resources = []
         for f in schema_dir.glob("*.schema.json"):
-            try:
-                contents = json.loads(f.read_text())
-            except Exception:
-                continue
+            contents = json.loads(f.read_text())
             resource = Resource.from_contents(contents, default_specification=DRAFT202012)
             resources.append((f.name, resource))
             if contents.get("$id"):
@@ -687,7 +694,7 @@ class PatternComparator:
             "tag_group_key": [va or "", vb or "", *sorted(tags_a), "::", *sorted(tags_b)],
             "score_delta": round(delta, 3),
             "confidence": round(confidence, 3),
-            "trace": [TraceBuilder.make([pa.get("id", ""), pb.get("id", "")], ["pattern", "pattern"], reason, "patterns are primary predictive objects")],
+            "trace": [TraceBuilder.make([pa.get("id", ""), pb.get("id", "")], ["pattern", "pattern"], reason, "the evaluator compares patterns for compatibility")],
         }
 
     def _opposition(self, a: set, b: set) -> set:
@@ -861,7 +868,7 @@ class CompatibilityEvaluator:
             "protocol_version": PROTOCOL_VERSION,
             "metadata": {
                 "engine": "engine.py",
-                "engine_version": "0.2.4-alpha",
+                "engine_version": "0.2.5-alpha",
                 "evaluation_duration_seconds": duration,
                 "objects_loaded": self._objects_loaded(a, b),
                 "objects_scored": self._objects_scored(a, b, pattern_result, constraint_result),
@@ -992,7 +999,24 @@ class CompatibilityEvaluator:
         for p in [a, b]:
             assessed = p.assessed_categories
             unassessed = p.unassessed_categories
+            status_map = p.category_status
             for category in sorted(CRITICAL_SCOPE_CATEGORIES):
+                if category in status_map:
+                    # Phase 3 path: category_status takes precedence over the legacy
+                    # arrays for this category. declined and unknown are both surfaced,
+                    # with distinct reasons, per the Reality Over Narrative principle:
+                    # "we don't know" must not be conflated with "the entity declined."
+                    # not_applicable and disclosed are closed states; no gap.
+                    status = status_map[category]
+                    if status == "unknown":
+                        gaps.append({"profile_id": p.profile_id, "category": category, "reason": "declared_unknown"})
+                    elif status == "declined":
+                        gaps.append({"profile_id": p.profile_id, "category": category, "reason": "declared_declined"})
+                    # "not_applicable" and "disclosed": no gap, category is closed out.
+                    continue
+                # Legacy path (unchanged): no category_status entry for this category,
+                # so fall back to assessed_categories/unassessed_categories exactly as
+                # before Phase 3.
                 if category in unassessed:
                     gaps.append({"profile_id": p.profile_id, "category": category, "reason": "declared_unassessed"})
                 elif category in broad_required and category not in assessed:
@@ -1005,10 +1029,15 @@ class CompatibilityEvaluator:
     def _scope_warnings(self, a: LoadedProfile, b: LoadedProfile) -> List[Dict[str, Any]]:
         warnings = []
         for gap in self._critical_scope_gaps(a, b):
+            reason = gap.get("reason")
+            if reason == "declared_declined":
+                message = "The entity was asked and declined to disclose this category. This is a transparent refusal, not an epistemic gap — it should not be treated as equivalent to 'unknown'."
+            else:
+                message = "A critical category was not assessed; silence should be treated as unknown, not absence."
             warnings.append({
                 "warning_type": "critical_scope_gap",
                 **gap,
-                "message": "A critical category was not assessed; silence should be treated as unknown, not absence."
+                "message": message
             })
         for p in [a, b]:
             if p.entity_authorized is False:

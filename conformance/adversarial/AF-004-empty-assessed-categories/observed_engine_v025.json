@@ -3,11 +3,11 @@
   "protocol_version": "carp-0.2",
   "metadata": {
     "engine": "engine.py",
-    "engine_version": "0.2.4-alpha",
-    "evaluation_duration_seconds": 5e-05,
+    "engine_version": "0.2.5-alpha",
+    "evaluation_duration_seconds": 6.4e-05,
     "objects_loaded": {
-      "claims": 0,
-      "patterns": 0,
+      "claims": 1,
+      "patterns": 1,
       "constraints": 0,
       "divergences": 0
     },
@@ -18,68 +18,47 @@
       "claims_scored": 0
     },
     "filter_summary": {
-      "af003-empty-a": {
+      "af004-doc-a": {
         "expired": 0,
         "archived": 0,
         "revoked": 0,
         "superseded": 0,
-        "kept": 0
+        "kept": 1
       },
-      "af003-empty-b": {
+      "af004-company": {
         "expired": 0,
         "archived": 0,
         "revoked": 0,
         "superseded": 0,
-        "kept": 0
+        "kept": 1
       }
     },
     "scope_warnings": [
       {
         "warning_type": "critical_scope_gap",
-        "profile_id": "af003-empty-a",
+        "profile_id": "af004-doc-a",
         "category": "constraints",
         "reason": "not_declared_assessed",
         "message": "A critical category was not assessed; silence should be treated as unknown, not absence."
       },
       {
         "warning_type": "critical_scope_gap",
-        "profile_id": "af003-empty-a",
+        "profile_id": "af004-doc-a",
         "category": "patterns",
         "reason": "not_declared_assessed",
         "message": "A critical category was not assessed; silence should be treated as unknown, not absence."
       },
       {
         "warning_type": "critical_scope_gap",
-        "profile_id": "af003-empty-a",
-        "category": "work_style",
-        "reason": "not_declared_assessed",
-        "message": "A critical category was not assessed; silence should be treated as unknown, not absence."
-      },
-      {
-        "warning_type": "critical_scope_gap",
-        "profile_id": "af003-empty-b",
-        "category": "constraints",
-        "reason": "not_declared_assessed",
-        "message": "A critical category was not assessed; silence should be treated as unknown, not absence."
-      },
-      {
-        "warning_type": "critical_scope_gap",
-        "profile_id": "af003-empty-b",
-        "category": "patterns",
-        "reason": "not_declared_assessed",
-        "message": "A critical category was not assessed; silence should be treated as unknown, not absence."
-      },
-      {
-        "warning_type": "critical_scope_gap",
-        "profile_id": "af003-empty-b",
+        "profile_id": "af004-doc-a",
         "category": "work_style",
         "reason": "not_declared_assessed",
         "message": "A critical category was not assessed; silence should be treated as unknown, not absence."
       }
     ],
     "lifecycle_warnings": {
-      "af003-empty-a": [],
-      "af003-empty-b": []
+      "af004-doc-a": [],
+      "af004-company": []
     },
     "semantic_model_notes": [
       "NEGATION_TAGS is a provisional engine-local semantic opposition table and should be promoted to a documented ontology/taxonomy before independent conformance claims.",
@@ -87,15 +66,15 @@
     ]
   },
   "profile_a": {
-    "profile_id": "af003-empty-a",
-    "entity_id": "af003-ent-a",
-    "handle": "EmptyProfileA",
+    "profile_id": "af004-doc-a",
+    "entity_id": "af004-ent-a",
+    "handle": "UnscopedDocumentProfile",
     "relationship_depth": "transactional"
   },
   "profile_b": {
-    "profile_id": "af003-empty-b",
-    "entity_id": "af003-ent-b",
-    "handle": "EmptyProfileB",
+    "profile_id": "af004-company",
+    "entity_id": "af004-ent-b",
+    "handle": "GenericCompany",
     "relationship_depth": "transactional"
   },
   "result": {
@@ -131,9 +110,30 @@
   "questions": [],
   "claim_based_explanation": {
     "supporting_claims": [],
-    "contrasting_claims": [],
+    "contrasting_claims": [
+      {
+        "claim_id": "af004-c-001",
+        "owner": "UnscopedDocumentProfile",
+        "text": "Has product design experience.",
+        "tags": [
+          "product_design"
+        ],
+        "trace": [
+          {
+            "source_object_ids": [
+              "af004-c-001"
+            ],
+            "object_types": [
+              "claim"
+            ],
+            "reason_code": "claim_used_for_explanation_only",
+            "confidence_basis": "claims are communicable assertions, not scoring inputs"
+          }
+        ]
+      }
+    ],
     "note": "Claims were used only for explanation, not scoring or constraint override."
   },
   "recommendation": "Insufficient pattern signal to evaluate compatibility. Gather additional profile data before proceeding.",
-  "summary": "EmptyProfileA and EmptyProfileB could not be evaluated because no comparable pattern signal was present after constraints were evaluated."
+  "summary": "UnscopedDocumentProfile and GenericCompany could not be evaluated because no comparable pattern signal was present after constraints were evaluated."
 }

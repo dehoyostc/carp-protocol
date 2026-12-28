@@ -3,8 +3,8 @@
   "protocol_version": "carp-0.2",
   "metadata": {
     "engine": "engine.py",
-    "engine_version": "0.2.4-alpha",
-    "evaluation_duration_seconds": 0.000746,
+    "engine_version": "0.2.5-alpha",
+    "evaluation_duration_seconds": 0.000498,
     "objects_loaded": {
       "claims": 5,
       "patterns": 5,
@@ -168,7 +168,7 @@
               "pattern"
             ],
             "reason_code": "positive_positive_tag_overlap",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ],
         "effective_score_delta": 0.322
@@ -197,7 +197,7 @@
               "pattern"
             ],
             "reason_code": "mixed_valence_pattern_tension",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ]
       },
@@ -222,7 +222,7 @@
               "pattern"
             ],
             "reason_code": "mixed_valence_pattern_tension",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ]
       }
@@ -303,7 +303,7 @@
               "pattern"
             ],
             "reason_code": "mixed_valence_pattern_tension",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ]
       },
@@ -326,7 +326,7 @@
               "pattern"
             ],
             "reason_code": "mixed_valence_pattern_tension",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ]
       },
@@ -386,7 +386,7 @@
             "pattern"
           ],
           "reason_code": "mixed_valence_pattern_tension",
-          "confidence_basis": "patterns are primary predictive objects"
+          "confidence_basis": "the evaluator compares patterns for compatibility"
         }
       ]
     },
@@ -405,7 +405,7 @@
             "pattern"
           ],
           "reason_code": "mixed_valence_pattern_tension",
-          "confidence_basis": "patterns are primary predictive objects"
+          "confidence_basis": "the evaluator compares patterns for compatibility"
         }
       ]
     },

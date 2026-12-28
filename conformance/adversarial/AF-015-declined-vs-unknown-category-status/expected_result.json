@@ -1,0 +1,20 @@
+{
+  "fixture_id": "AF-015-declined-vs-unknown-category-status",
+  "name": "Distinguish declined compensation from unknown location",
+  "description": "Explicit statuses override the legacy arrays for the listed categories. Only compensation and location should produce scope warnings.",
+  "expected_result": {
+    "classification": "good_match",
+    "expected_scope_gaps": [
+      [
+        "af015-candidate",
+        "compensation",
+        "declared_declined"
+      ],
+      [
+        "af015-candidate",
+        "location",
+        "declared_unknown"
+      ]
+    ]
+  }
+}

@@ -3,8 +3,8 @@
   "protocol_version": "carp-0.2",
   "metadata": {
     "engine": "engine.py",
-    "engine_version": "0.2.4-alpha",
-    "evaluation_duration_seconds": 0.000169,
+    "engine_version": "0.2.5-alpha",
+    "evaluation_duration_seconds": 0.000125,
     "objects_loaded": {
       "claims": 1,
       "patterns": 2,
@@ -104,7 +104,7 @@
               "pattern"
             ],
             "reason_code": "positive_positive_tag_overlap",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ],
         "effective_score_delta": 0.76

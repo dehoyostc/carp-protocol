@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CARP · Is the role remote?</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#172423;--soft:#4b605c;--line:#cbd3cd;--paper:#f6f6f0;--green:#00644f;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1070px;margin:auto;padding:0 38px 36px}
+header,footer,.brand,.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header,footer{padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;font-weight:800;letter-spacing:-.04em;gap:9px}
+.small,legend,dt{color:var(--soft);font:600 11px/1.45 var(--mono);letter-spacing:.085em;text-transform:uppercase}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:clamp(36px,5.3vw,62px);letter-spacing:-.058em;line-height:1.05;margin:38px 0 12px}
+.intro{color:var(--soft);max-width:660px;font-size:18px;letter-spacing:-.01em}
+section{display:grid;grid-template-columns:43% 57%;margin-top:30px;border-radius:14px;background:white;box-shadow:0 2px 8px #0019100b}
+fieldset{margin:0;border:1px solid var(--line);border-right:0;border-radius:14px 0 0 14px;min-width:0;padding:30px}
+legend{float:left;margin:0 0 18px}
+label{display:flex;align-items:center;gap:15px;clear:both;padding:15px 14px;border:1px solid var(--line);border-radius:8px;margin:10px 0 0;cursor:pointer;line-height:1.4}
+label:has(input:checked){background:#e6f5ec;border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+label:has(input:focus-visible){outline:3px solid #2678db;outline-offset:2px}
+input{accent-color:var(--green);margin:0;width:17px;height:17px;flex:none}
+label span{font-weight:600}label small{display:block;font-size:14px;font-weight:400;color:var(--soft);margin-top:2px}
+article{background:#122c2a;color:white;padding:30px;border-radius:0 14px 14px 0;min-width:0;--accent:#ffce80}
+article[data-state="passed"]{--accent:#8bedc2}
+article[data-state="blocked"]{--accent:#ffa38d}
+article .small,dt{color:#adc5c0}
+#status{color:var(--accent);font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+h2{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.045em;line-height:1.15;margin:24px 0 10px;color:var(--accent)}
+#explanation{color:#e1eae8;font-size:16px;min-height:72px;max-width:440px}
+dl{display:flex;gap:15%;margin:18px 0 0;padding-top:17px;border-top:1px solid #45605a}
+dd{font:500 19px/1.6 var(--mono);letter-spacing:-.02em}
+#classification{font:14px var(--mono);color:#e1eae8}
+details{border-bottom:1px solid var(--line);padding:16px 0;font-size:15px}
+summary{cursor:pointer;font-weight:600}
+pre{background:#e7ece6;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 var(--mono);padding:16px;border-radius:8px}
+footer{border:0;color:var(--soft);font-size:13px;flex-wrap:wrap}
+a{color:var(--green);text-underline-offset:3px}
+@media(max-width:760px){
+ main{padding:0 18px 16px}header{padding:15px 0}.small,legend,dt{font-size:10px}header .small{text-align:right}
+ section{display:block;margin-top:21px}fieldset,article{padding:20px}fieldset{border-right:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0}
+ article{border-radius:0 0 12px 12px}h1{margin-top:26px}.intro{font-size:16px}label{padding:11px}legend{margin-bottom:13px}
+ #explanation{min-height:auto}dl{gap:10%}h2{margin-top:16px}#classification{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg width="27" height="27" viewBox="0 0 30 30" aria-hidden="true"><path d="M26 4H4v22h22M14 4v22M4 15h22" stroke="#00644f" stroke-width="4" fill="none"/></svg>CARP</div>
+<span class="small">Sample data · Invented people and organizations</span>
+</header>
+<h1>Is the role remote?</h1>
+<p class="intro">Riley needs fully remote work. Riley and the team both prefer asynchronous work. Change the employer’s location policy and see what the evaluator can conclude.</p>
+<section>
+<fieldset>
+<legend>Employer’s location policy</legend>
+<label><input name="policy" type="radio" value="unspecified" checked><span>Unspecified<small>“Our team works asynchronously.”</small></span></label>
+<label><input name="policy" type="radio" value="fully_remote"><span>Fully remote<small>“Everyone works remotely.”</small></span></label>
+<label><input name="policy" type="radio" value="on_site"><span>On-site required<small>“Everyone works in the office.”</small></span></label>
+</fieldset>
+<article aria-live="polite" aria-atomic="true">
+<div class="top"><span class="small">Location check</span><span id="status"></span></div>
+<h2 id="headline"></h2>
+<p id="explanation"></p>
+<dl>
+<div><dt>Pattern comparisons</dt><dd id="count"></dd></div>
+<div><dt>Fit score</dt><dd id="score"></dd></div>
+</dl>
+<div id="classification"></div>
+<noscript>Enable JavaScript to switch between the three saved evaluations.</noscript>
+</article>
+</section>
+<details><summary>Inspect the engine output</summary><pre id="trace"></pre><p>These fields come from three precomputed Python evaluations of synthetic profiles based on AF-010. Run <code>python -m examples.location</code> in the repository to reproduce them.</p></details>
+<footer><span>v0.2.5-alpha · Three saved evaluations · No live agent calls</span><a href="carp-exchange-visualizer.html">Explore the proposed exchange →</a></footer>
+</main>
+<script id="results" type="application/json">
+{
+  "unspecified": {
+    "classification": "ambiguous_match",
+    "constraint_status": "unknown",
+    "compatibility_score": 0.675,
+    "pattern_comparisons": 1,
+    "reason_code": "location_requirement_missing_explicit_location_constraint"
+  },
+  "fully_remote": {
+    "classification": "good_match",
+    "constraint_status": "passed",
+    "compatibility_score": 0.675,
+    "pattern_comparisons": 1,
+    "reason_code": "location_requirement_explicit_remote_match"
+  },
+  "on_site": {
+    "classification": "constraint_blocked",
+    "constraint_status": "blocked",
+    "compatibility_score": null,
+    "pattern_comparisons": 0,
+    "reason_code": "location_requirement_explicit_non_remote_conflict"
+  }
+}
+</script>
+<script>
+const results = JSON.parse(document.getElementById("results").textContent);
+const copy = {
+  unknown: ["Ask about remote work.", "A shared work style tells us how the team communicates. It leaves the candidate’s location requirement unresolved."],
+  passed: ["The requirement is met.", "The employer confirmed remote work. The work patterns score exactly as before, but the location question is now settled."],
+  blocked: ["Stop before scoring.", "The office requirement conflicts with the candidate’s hard limit. The evaluator skips pattern comparison, even though both sides work the same way."]
+};
+function show() {
+  const result = results[document.querySelector("input:checked").value];
+  const state = result.constraint_status;
+  const [headline, explanation] = copy[state];
+  document.querySelector("article").dataset.state = state;
+  for (const [id, value] of Object.entries({
+    status: state, headline, explanation, count: result.pattern_comparisons,
+    score: result.compatibility_score ?? "Skipped", classification: result.classification,
+    trace: JSON.stringify(result, null, 2)
+  })) document.getElementById(id).textContent = value;
+}
+document.querySelector("fieldset").addEventListener("change", show);
+show();
+</script>
+</body>
+</html>

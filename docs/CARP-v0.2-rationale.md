@@ -63,19 +63,19 @@ organization + employee profile → retention
 team + communication style → collaboration quality
 ```
 
-This proved more predictive than static trait matching.
+The simulations made it easier to explain why an environment mattered. Predictive accuracy remains untested.
 
 Trait: autonomous.
 
 Pattern: produces strongest outcomes in high-autonomy, low-oversight environments where ownership is real.
 
-The Pattern is more useful because it is relational and predictive. CARP v0.2 therefore introduces Pattern as a first-class object.
+The Pattern connects an environment to an observed outcome. CARP v0.2 therefore introduces Pattern as a first-class object.
 
 ---
 
 ## 5. Why Claims Remain Necessary
 
-Although Patterns are more predictive, Claims remain necessary. Claims are communicable assertions. They are often the unit agents exchange, summarize, review, and disclose.
+Claims express assertions that an agent may need to communicate. They are often the unit agents exchange, summarize, review, and disclose.
 
 A Pattern may ground a Claim, but a Claim does not always require a Pattern.
 

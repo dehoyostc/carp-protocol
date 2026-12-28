@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the CARP v0.2.4 engine against the canonical conformance fixture pairs."""
+"""Run the CARP v0.2.5 engine against the canonical conformance fixture pairs."""
 from __future__ import annotations
 
 import argparse
@@ -26,6 +26,8 @@ def main() -> int:
     expected = json.loads(expected_path.read_text())
 
     output_dir = repo_root / "examples" / "conformance_outputs"
+    if not expected.get("fixture_pairs"):
+        parser.error("No canonical fixture pairs found.")
     if args.write_outputs:
         output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -45,20 +47,35 @@ def main() -> int:
         result = json.loads(raw)
         actual = result.get("result", {}).get("classification")
         label = f"{a_name} ↔ {b_name}"
-        ok = actual == expected_class
+        problems = []
+        if actual != expected_class:
+            problems.append(f"expected {expected_class}, got {actual}")
+        if expected_class == "constraint_blocked":
+            blocks = result.get("constraint_evaluation", {}).get("blocking_constraints", [])
+            required_id = item.get("blocking_constraint_id")
+            if not blocks or (required_id and not any(
+                c.get("constraint_id") == required_id and c.get("status") == "hard_fail"
+                for c in blocks
+            )):
+                problems.append(f"missing hard constraint block: {required_id or 'any'}")
+            if result["result"].get("compatibility_score", "missing") is not None:
+                problems.append("expected a null compatibility score")
+            if result.get("metadata", {}).get("objects_scored", {}).get("pattern_comparisons") != 0:
+                problems.append("patterns compared despite hard block")
+        ok = not problems
         print(f"{label}: expected={expected_class} actual={actual} {'PASS' if ok else 'FAIL'}")
         if args.write_outputs:
             safe = label.replace(" ↔ ", "__").replace(".profile.json", "").replace(" ", "_")
             (output_dir / f"{safe}.json").write_text(json.dumps(result, indent=2))
         if not ok:
-            failures.append((label, expected_class, actual))
+            failures.extend((label, problem) for problem in problems)
 
     if failures:
         print("\nFailures:")
-        for label, expected_class, actual in failures:
-            print(f"- {label}: expected {expected_class}, got {actual}")
+        for label, problem in failures:
+            print(f"- {label}: {problem}")
         return 1
-    print("\nCanonical conformance suite passed.")
+    print(f"\nCanonical conformance suite passed ({len(expected['fixture_pairs'])} pairs).")
     return 0
 
 

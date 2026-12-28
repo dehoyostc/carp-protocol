@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the CARP v0.2.4 engine against the adversarial fixture suite."""
+"""Run the CARP v0.2.5 engine against the adversarial fixture suite."""
 from __future__ import annotations
 
 import argparse
@@ -53,10 +53,12 @@ def check_expected(result: dict, expected_doc: dict) -> list[str]:
         count = len(metadata.get("scope_warnings", []))
         if count < expected["must_have_scope_warning_count_at_least"]:
             failures.append(f"scope_warning_count expected >= {expected['must_have_scope_warning_count_at_least']} got {count}")
-    if "must_include_scope_gap_reason" in expected:
-        reasons = {w.get("reason") for w in metadata.get("scope_warnings", [])}
-        if expected["must_include_scope_gap_reason"] not in reasons:
-            failures.append(f"missing scope warning reason {expected['must_include_scope_gap_reason']}")
+    reasons = {w.get("reason") for w in metadata.get("scope_warnings", [])}
+    for key in ("must_include_scope_gap_reason", "must_also_include_scope_gap_reason"):
+        if key in expected and expected[key] not in reasons:
+            failures.append(f"missing scope warning reason {expected[key]}")
+    if "must_not_include_scope_gap_reason" in expected and expected["must_not_include_scope_gap_reason"] in reasons:
+        failures.append(f"found forbidden scope warning reason {expected['must_not_include_scope_gap_reason']}")
     if "must_have_scope_warning_type" in expected:
         types = {w.get("warning_type") for w in metadata.get("scope_warnings", [])}
         if expected["must_have_scope_warning_type"] not in types:
@@ -101,6 +103,17 @@ def check_expected(result: dict, expected_doc: dict) -> list[str]:
             failures.append(f"missing blocking constraint_type {expected['must_have_blocking_constraint_type']}")
 
     scored = metadata.get("objects_scored", {})
+    if expected.get("must_ignore_positive_pattern_fit_for_final_classification"):
+        if scored.get("pattern_comparisons") != 0 or res.get("compatibility_score", "missing") is not None:
+            failures.append("hard block must skip pattern comparison and return a null score")
+    if "expected_scope_gaps" in expected:
+        gaps = [
+            [w.get("profile_id", ""), w.get("category", ""), w.get("reason", "")]
+            for w in metadata.get("scope_warnings", [])
+            if w.get("warning_type") == "critical_scope_gap"
+        ]
+        if sorted(gaps) != sorted(expected["expected_scope_gaps"]):
+            failures.append(f"wrong scope gaps: {gaps}")
     claims_scored_expected = expected.get("claims_scored")
     if claims_scored_expected is not None and scored.get("claims_scored") != claims_scored_expected:
         failures.append(f"claims_scored expected {claims_scored_expected} got {scored.get('claims_scored')}")
@@ -140,19 +153,30 @@ def main() -> int:
 
     failures = []
     rows = []
-    for fixture_dir in sorted(args.suite.glob("AF-*")):
+    fixture_dirs = sorted(args.suite.glob("AF-*"))
+    if not fixture_dirs:
+        parser.error(f"No fixtures found in {args.suite}")
+    manifest = args.suite / "manifest.json"
+    if manifest.exists():
+        entries = json.loads(manifest.read_text())["fixtures"]
+        if sorted(entry["path"] for entry in entries) != [d.name for d in fixture_dirs]:
+            parser.error("Fixture directories differ from the suite manifest.")
+    for fixture_dir in fixture_dirs:
         profile_a = fixture_dir / "profile_a.json"
         profile_b = fixture_dir / "profile_b.json"
         expected_path = fixture_dir / "expected_result.json"
-        if not profile_a.exists() or not profile_b.exists():
-            continue
+        for path in (profile_a, profile_b, expected_path):
+            if not path.is_file():
+                parser.error(f"Missing fixture file: {path}")
         result = evaluator.evaluate_files(profile_a, profile_b)
-        expected = json.loads(expected_path.read_text()) if expected_path.exists() else {}
+        expected = json.loads(expected_path.read_text())
+        if not expected.get("expected_result", expected):
+            parser.error(f"Empty expectations: {expected_path}")
         item_failures = check_expected(result, expected)
         rows.append((fixture_dir.name, result.get("result", {}).get("classification"), item_failures))
         failures.extend((fixture_dir.name, f) for f in item_failures)
         if args.write_outputs:
-            (fixture_dir / "observed_engine_v024.json").write_text(json.dumps(result, indent=2))
+            (fixture_dir / "observed_engine_v025.json").write_text(json.dumps(result, indent=2))
 
     for name, classification, item_failures in rows:
         print(f"{name}: {classification} {'PASS' if not item_failures else 'FAIL'}")
@@ -161,7 +185,7 @@ def main() -> int:
     if failures:
         print("\nAdversarial suite failed.")
         return 1
-    print("\nAdversarial suite passed.")
+    print(f"\nAdversarial suite passed ({len(rows)} cases).")
     return 0
 
 

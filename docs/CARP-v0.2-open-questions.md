@@ -2,7 +2,7 @@
 
 ## Status
 
-Working list.
+Design notes from the v0.2 prototype. The [specification](../specs/CARP-v0.2.md) takes precedence where later decisions answer these questions.
 
 This document captures unresolved design questions surfaced during CARP prototype work. These questions should remain explicit until resolved by further design, stress testing, or implementation.
 
@@ -137,25 +137,12 @@ Open questions:
 
 ## 9. Profile Scope and Ambiguous Silence
 
-If a Profile contains no management-related Claims, what does that mean?
+The [scope rules in §5.3](../specs/CARP-v0.2.md#53-profile-scope-and-silence) now distinguish information a person declined to share from a category the agent has yet to assess. Profiles can also mark a category disclosed or inapplicable.
 
-Possibilities:
+Two questions remain open.
 
-- management was assessed and no signal was found
-- management was not assessed
-- management is known but withheld
-- management is outside the disclosure scope
-
-Open questions:
-
-- How detailed must `assessed_categories` be?
-- Should profiles distinguish unassessed from withheld?
-- Should withheld categories be visible to receiving agents?
-- Can silence itself be a protocol signal?
-
-Current working assumption:
-
-> Profiles must distinguish between unassessed categories and withheld categories.
+- Which categories should a receiving application expect for a particular purpose?
+- How should evaluation confidence respond to an explicit refusal? The current evaluator reduces confidence by the same amount for a declined category and an unknown one.
 
 ---
 
@@ -253,7 +240,7 @@ Current working assumption:
 
 ## 16. Spec Boundary
 
-CARP defines both the representation layer (L4) and the full protocol stack. Open boundary questions between the representation layer and the exchange/negotiation layers (L5–6) are documented below.
+The v0.2 specification defines the representation layer (L4). Exchange and negotiation (L5 and L6) remain proposals.
 
 Open questions:
 
@@ -265,9 +252,9 @@ Open questions:
 
 ---
 
-## 17. Priority Questions Before CARP v0.2 Spec
+## 17. Historical priorities before the v0.2 draft
 
-Before writing a conformance specification, the project should resolve or explicitly defer:
+The initial review identified these questions for resolution or deferral.
 
 1. Are Patterns transmittable?
 2. Is `environment_requirement` a Constraint type?
@@ -276,5 +263,3 @@ Before writing a conformance specification, the project should resolve or explic
 5. How should Profiles distinguish unassessed vs withheld?
 6. What minimum lifecycle metadata is required?
 7. How should confidence calibration be framed?
-
-These questions do not block continued prototyping, but they should be resolved before calling CARP v0.2 a formal specification.

@@ -1,0 +1,53 @@
+name: Publish CARP demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Stage the two public demos and capture the README screenshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir _site
+          cp demos/index.html demos/carp-exchange-visualizer.html _site/
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory _site &
+          server=$!
+          trap 'kill "$server"' EXIT
+          url="http://127.0.0.1:8765/"
+          curl --retry 5 --retry-connrefused -fsS "$url" -o /dev/null
+          google-chrome --headless --disable-gpu --hide-scrollbars \
+            --window-size=1080,770 --force-device-scale-factor=2 \
+            --screenshot="$PWD/_site/location.png" "$url"
+          test -s _site/location.png
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish the demo
+        id: publish
+        uses: actions/deploy-pages@v4

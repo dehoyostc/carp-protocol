@@ -3,8 +3,8 @@
   "protocol_version": "carp-0.2",
   "metadata": {
     "engine": "engine.py",
-    "engine_version": "0.2.4-alpha",
-    "evaluation_duration_seconds": 0.000207,
+    "engine_version": "0.2.5-alpha",
+    "evaluation_duration_seconds": 0.000141,
     "objects_loaded": {
       "claims": 1,
       "patterns": 2,
@@ -100,7 +100,7 @@
               "pattern"
             ],
             "reason_code": "negative_pattern_activated_by_opposing_environment",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ]
       }
@@ -156,7 +156,7 @@
               "pattern"
             ],
             "reason_code": "negative_pattern_activated_by_opposing_environment",
-            "confidence_basis": "patterns are primary predictive objects"
+            "confidence_basis": "the evaluator compares patterns for compatibility"
           }
         ]
       }
@@ -178,7 +178,7 @@
             "pattern"
           ],
           "reason_code": "negative_pattern_activated_by_opposing_environment",
-          "confidence_basis": "patterns are primary predictive objects"
+          "confidence_basis": "the evaluator compares patterns for compatibility"
         }
       ]
     },

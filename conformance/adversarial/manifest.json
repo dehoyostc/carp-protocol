@@ -1,6 +1,6 @@
 {
-  "suite": "CARP v0.2.4 adversarial fixtures",
-  "version": "0.2.4-alpha",
+  "suite": "CARP v0.2.5 adversarial fixtures",
+  "version": "0.2.5-alpha",
   "generated_at": "2026-07-05T00:00:00Z",
   "fixtures": [
     {
@@ -146,6 +146,26 @@
         "must_not_score_pattern_id": "af014-p-misattributed",
         "must_have_lifecycle_warning_type": "object_superseded",
         "must_have_lifecycle_warning_reason": "authority_override"
+      }
+    },
+    {
+      "fixture_id": "AF-015-declined-vs-unknown-category-status",
+      "name": "Distinguish declined compensation from unknown location",
+      "path": "AF-015-declined-vs-unknown-category-status",
+      "expected_result": {
+        "classification": "good_match",
+        "expected_scope_gaps": [
+          [
+            "af015-candidate",
+            "compensation",
+            "declared_declined"
+          ],
+          [
+            "af015-candidate",
+            "location",
+            "declared_unknown"
+          ]
+        ]
       }
     }
   ]

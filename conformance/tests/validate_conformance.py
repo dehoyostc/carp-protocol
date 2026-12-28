@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 try:
-    from jsonschema import Draft202012Validator, FormatChecker, validators
+    from jsonschema import FormatChecker, validators
 except ImportError:
     raise SystemExit("Install dependency first: pip install jsonschema>=4.18.0")
 
@@ -24,6 +24,7 @@ schema = json.loads((SCHEMA_DIR / "profile.schema.json").read_text())
 resources = []
 for f in SCHEMA_DIR.glob("*.schema.json"):
     contents = json.loads(f.read_text())
+    validators.validator_for(contents).check_schema(contents)
     resource = Resource.from_contents(contents, default_specification=DRAFT202012)
     resources.append((f.name, resource))
     if contents.get("$id"):
@@ -34,13 +35,17 @@ validator_cls = validators.validator_for(schema)
 validator = validator_cls(schema, registry=registry, format_checker=FormatChecker())
 
 failures = []
-for path in sorted(fixture_dir.glob("*.profile.json")):
+profiles = sorted(fixture_dir.glob("*.profile.json"))
+if not profiles:
+    raise SystemExit("No canonical profiles found")
+profiles.extend(sorted((fixture_dir.parent / "adversarial").glob("AF-*/profile_[ab].json")))
+for path in profiles:
     instance = json.loads(path.read_text())
     errors = sorted(validator.iter_errors(instance), key=lambda e: list(e.path))
     if errors:
-        failures.append((path.name, errors))
+        failures.append((path.relative_to(REPO_ROOT), errors))
     else:
-        print(f"PASS {path.name}")
+        print(f"PASS {path.relative_to(REPO_ROOT)}")
 
 if failures:
     print("\nValidation failures:")
@@ -51,4 +56,4 @@ if failures:
             print(f"  - {loc}: {err.message}")
     raise SystemExit(1)
 
-print("\nAll CARP v0.2 conformance fixtures passed schema validation.")
+print(f"\nAll {len(profiles)} CARP profiles passed schema validation.")
